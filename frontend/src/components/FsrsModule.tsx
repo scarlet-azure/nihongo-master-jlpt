@@ -14,11 +14,11 @@ import { speakJapanese } from "@/lib/speech";
 import { estimateRetrievability, scheduleLocalFsrs } from "@/lib/storage";
 import type { GrammarItem, KanjiItem, LocalSrsCard, VocabItem } from "@/types/jlpt";
 
-type DeckFilter = "all" | "vocab" | "kanji" | "grammar";
+type DeckFilter = "all" | "vocab" | "kanji" | "grammar" | "dokkai";
 
 interface UnifiedSrsItem {
   key: string;
-  item_type: "vocab" | "kanji" | "grammar";
+  item_type: "vocab" | "kanji" | "grammar" | "dokkai";
   item_id: number;
   badge: string;
   front: string;
@@ -102,11 +102,27 @@ export function FsrsModule({
       note: g.explanation_id,
     }));
 
+    const dItems: UnifiedSrsItem[] = (progress.savedDokkaiWords || []).map((d, idx) => ({
+      key: d.id,
+      item_type: "dokkai",
+      item_id: idx + 1,
+      badge: `Dari Dokkai • ${d.jlpt_level}`,
+      front: d.surface,
+      speakText: d.reading || d.surface,
+      reading: d.reading,
+      sub: d.romaji,
+      meaning: d.meaning_id,
+      exampleJp: d.context_jp,
+      exampleId: d.context_id,
+      note: `Sumber bacaan: ${d.article_title}`,
+    }));
+
     if (deck === "vocab") return vItems;
     if (deck === "kanji") return kItems;
     if (deck === "grammar") return gItems;
-    return [...vItems, ...kItems, ...gItems];
-  }, [vocabs, kanjis, grammars, deck]);
+    if (deck === "dokkai") return dItems;
+    return [...dItems, ...vItems, ...kItems, ...gItems];
+  }, [vocabs, kanjis, grammars, progress.savedDokkaiWords, deck]);
 
   // Prioritize overdue review cards first, then learning/relearning, then new cards
   const { dueQueue, stats } = useMemo(() => {
@@ -149,10 +165,10 @@ export function FsrsModule({
   const intervalPreviews = useMemo(() => {
     if (!current) return { 1: "10 mnt", 2: "12 jam", 3: "2 hr", 4: "6 hr" };
     return {
-      1: scheduleLocalFsrs(currentCardState, current.item_type, current.item_id, 1).intervalLabel,
-      2: scheduleLocalFsrs(currentCardState, current.item_type, current.item_id, 2).intervalLabel,
-      3: scheduleLocalFsrs(currentCardState, current.item_type, current.item_id, 3).intervalLabel,
-      4: scheduleLocalFsrs(currentCardState, current.item_type, current.item_id, 4).intervalLabel,
+      1: scheduleLocalFsrs(currentCardState, current.item_type, current.item_id, 1, current.key).intervalLabel,
+      2: scheduleLocalFsrs(currentCardState, current.item_type, current.item_id, 2, current.key).intervalLabel,
+      3: scheduleLocalFsrs(currentCardState, current.item_type, current.item_id, 3, current.key).intervalLabel,
+      4: scheduleLocalFsrs(currentCardState, current.item_type, current.item_id, 4, current.key).intervalLabel,
     };
   }, [current, currentCardState]);
 
@@ -170,7 +186,8 @@ export function FsrsModule({
       currentCardState,
       current.item_type,
       current.item_id,
-      rating
+      rating,
+      current.key
     );
     updateProgress((prev) => ({
       ...prev,
@@ -225,6 +242,10 @@ export function FsrsModule({
             { id: "vocab" as const, label: "Kosakata" },
             { id: "kanji" as const, label: "Kanji" },
             { id: "grammar" as const, label: "Bunpou" },
+            {
+              id: "dokkai" as const,
+              label: `Dari Dokkai (${(progress.savedDokkaiWords || []).length})`,
+            },
           ].map((d) => (
             <button
               key={d.id}

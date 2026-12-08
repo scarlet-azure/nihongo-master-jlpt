@@ -20,6 +20,8 @@ export function getDefaultProgress(): UserProgress {
     choukaiScores: [],
     tryoutHistory: [],
     srsCards: {},
+    savedDokkaiWords: [],
+    completedDokkaiIds: [],
   };
 }
 
@@ -53,12 +55,13 @@ export function saveProgress(progress: UserProgress): void {
  */
 export function scheduleLocalFsrs(
   existing: LocalSrsCard | undefined,
-  item_type: "vocab" | "kanji" | "grammar",
+  item_type: "vocab" | "kanji" | "grammar" | "dokkai",
   item_id: number,
-  rating: 1 | 2 | 3 | 4
+  rating: 1 | 2 | 3 | 4,
+  customKey?: string
 ): { card: LocalSrsCard; intervalLabel: string } {
   const now = new Date();
-  const key = `${item_type}-${item_id}`;
+  const key = customKey || `${item_type}-${item_id}`;
   const initS = { 1: 0.4, 2: 1.0, 3: 2.5, 4: 6.0 }[rating];
   const initD = { 1: 7.2, 2: 6.0, 3: 5.0, 4: 3.5 }[rating];
 

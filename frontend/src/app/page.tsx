@@ -142,7 +142,13 @@ export default function HomePage() {
                   href="/katsuyou"
                   className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
                 >
-                  <Repeat2 className="h-4 w-4" /> Latihan Konjugasi (て/ない)
+                  <Repeat2 className="h-4 w-4" /> Konjugasi (て/ない)
+                </Link>
+                <Link
+                  href="/dokkai"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
+                >
+                  <BookOpenText className="h-4 w-4" /> Ruang Baca Dokkai
                 </Link>
               </div>
             </div>

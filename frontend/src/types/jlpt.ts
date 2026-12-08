@@ -88,8 +88,8 @@ export interface DynamicQuizItem {
 }
 
 export interface LocalSrsCard {
-  key: string; // e.g. vocab-1
-  item_type: "vocab" | "kanji" | "grammar";
+  key: string; // e.g. vocab-1 or dokkai-お弁当
+  item_type: "vocab" | "kanji" | "grammar" | "dokkai";
   item_id: number;
   stability: number;
   difficulty: number;
@@ -98,6 +98,20 @@ export interface LocalSrsCard {
   state: "new" | "learning" | "review" | "relearning";
   last_review_at: string | null;
   next_review_at: string;
+}
+
+export interface SavedDokkaiWord {
+  id: string; // e.g. dokkai-お弁当
+  surface: string;
+  reading: string;
+  romaji: string;
+  meaning_id: string;
+  pos: string;
+  jlpt_level: JlptLevel;
+  context_jp: string;
+  context_id: string;
+  article_title: string;
+  saved_at: string;
 }
 
 export interface UserProgress {
@@ -122,4 +136,6 @@ export interface UserProgress {
     created_at: string;
   }[];
   srsCards: Record<string, LocalSrsCard>;
+  savedDokkaiWords?: SavedDokkaiWord[];
+  completedDokkaiIds?: string[];
 }
