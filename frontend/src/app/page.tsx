@@ -104,10 +104,10 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl space-y-7 px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 pt-5 sm:space-y-7 sm:px-6 sm:pt-6">
         {/* Hero / Dashboard Stats Banner */}
         <section className="relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-lg sm:p-8 dark:border-zinc-800">
           <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-red-600/20 blur-3xl" />
@@ -182,34 +182,36 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* JLPT Level Selector */}
-        <section>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {/* JLPT Level Selector - 5-column compact on mobile (no orphan row!), rich cards on sm+ */}
+        <section aria-label="Pilih Level JLPT">
+          <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
             {JLPT_LEVELS.map((lvl) => {
               const active = level === lvl;
               const pct = levelProgress[lvl];
               return (
                 <button
                   key={lvl}
+                  type="button"
                   onClick={() => setLevel(lvl)}
-                  className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition ${
+                  className={`group relative overflow-hidden rounded-2xl border p-2.5 text-center transition sm:p-4 sm:text-left ${
                     active
                       ? "border-indigo-500 bg-white shadow-md ring-2 ring-indigo-500/20 dark:bg-zinc-900"
                       : "border-zinc-200 bg-white/70 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col items-center justify-between gap-1 sm:flex-row">
                     <span
-                      className={`inline-flex rounded-lg bg-gradient-to-r px-2.5 py-0.5 text-xs font-black text-white ${LEVEL_META[lvl].badge}`}
+                      className={`inline-flex rounded-lg bg-gradient-to-r px-2 py-0.5 text-[11px] font-black text-white sm:px-2.5 sm:text-xs ${LEVEL_META[lvl].badge}`}
                     >
-                      JLPT {lvl}
+                      <span className="hidden sm:inline">JLPT&nbsp;</span>
+                      {lvl}
                     </span>
-                    <span className="text-xs font-bold text-zinc-500">{pct}%</span>
+                    <span className="text-[11px] font-bold text-zinc-500 sm:text-xs">{pct}%</span>
                   </div>
-                  <p className="mt-2 line-clamp-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-2 hidden line-clamp-1 text-xs font-medium text-zinc-600 sm:block dark:text-zinc-400">
                     {LEVEL_META[lvl].desc}
                   </p>
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 sm:mt-3 dark:bg-zinc-800">
                     <div
                       className={`h-full rounded-full bg-gradient-to-r transition-all ${LEVEL_META[lvl].badge}`}
                       style={{ width: `${pct}%` }}
@@ -222,8 +224,8 @@ export default function HomePage() {
         </section>
 
         {/* Study Mode Tabs */}
-        <section className="space-y-6">
-          <div className="flex gap-2 overflow-x-auto pb-1">
+        <section className="space-y-5 sm:space-y-6">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             {tabs.map(({ id, label, sub, icon: Icon }) => {
               const active = tab === id;
               return (

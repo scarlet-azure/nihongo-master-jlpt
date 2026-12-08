@@ -26,7 +26,9 @@ export default function TryoutPage() {
   const [secondsLeft, setSecondsLeft] = useState(900);
   const [totalSeconds, setTotalSeconds] = useState(900);
   const [result, setResult] = useState<ReturnType<typeof calculateJlptScaledScore> | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const cancelAudioRef = useRef<(() => void) | null>(null);
+  const submitRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (status !== "running") return;
@@ -34,15 +36,14 @@ export default function TryoutPage() {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          handleSubmit();
+          submitRef.current();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, questions, answers]);
+  }, [status]);
 
   useEffect(() => {
     return () => {
@@ -64,6 +65,7 @@ export default function TryoutPage() {
   };
 
   const handleSubmit = () => {
+    setConfirmOpen(false);
     cancelAudioRef.current?.();
     stopSpeech();
     const evaluated = questions.map((q) => ({
@@ -96,6 +98,17 @@ export default function TryoutPage() {
     }));
   };
 
+  submitRef.current = handleSubmit;
+
+  const requestSubmit = () => {
+    const unanswered = questions.length - Object.keys(answers).length;
+    if (unanswered > 0) {
+      setConfirmOpen(true);
+    } else {
+      handleSubmit();
+    }
+  };
+
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
     const sec = s % 60;
@@ -103,10 +116,10 @@ export default function TryoutPage() {
   };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <Navbar />
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 pt-8 sm:px-6">
+      <main className="mx-auto max-w-4xl space-y-6 px-4 pt-6 sm:px-6 sm:pt-8">
         {status === "idle" && (
           <>
             <div className="rounded-3xl border border-zinc-200 bg-white p-8 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
@@ -192,28 +205,55 @@ export default function TryoutPage() {
 
         {status === "running" && (
           <div className="space-y-5">
-            <div className="sticky top-16 z-30 flex items-center justify-between rounded-2xl border border-indigo-200 bg-white/95 px-5 py-3.5 shadow-sm backdrop-blur-md dark:border-indigo-900 dark:bg-zinc-900/95">
+            <div className="sticky top-14 z-30 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md sm:top-16 sm:px-5 sm:py-3.5 dark:border-indigo-900 dark:bg-zinc-900/95">
               <div>
                 <p className="text-sm font-extrabold text-zinc-900 dark:text-white">
-                  Simulasi Tryout JLPT {level}
+                  Tryout JLPT {level}
                 </p>
                 <p className="text-xs text-zinc-500">
-                  Terjawab {Object.keys(answers).length} dari {questions.length} soal
+                  Terjawab {Object.keys(answers).length} / {questions.length} soal
                 </p>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-sm font-black text-red-600 dark:bg-red-950/60 dark:text-red-400">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 text-xs font-black text-red-600 sm:text-sm dark:bg-red-950/60 dark:text-red-400">
                   <Clock className="h-4 w-4" />
                   {formatTime(secondsLeft)}
                 </div>
                 <button
-                  onClick={handleSubmit}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+                  onClick={requestSubmit}
+                  className="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 sm:px-4"
                 >
-                  Kumpulkan Ujian
+                  Kumpulkan
                 </button>
               </div>
             </div>
+
+            {confirmOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+                <div className="w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                  <h3 className="text-base font-extrabold text-zinc-900 dark:text-white">
+                    Masih Ada Soal Belum Dijawab
+                  </h3>
+                  <p className="mt-2 text-xs text-zinc-500">
+                    Masih ada <strong>{questions.length - Object.keys(answers).length} soal</strong> yang belum kamu jawab. Yakin ingin mengumpulkan sekarang?
+                  </p>
+                  <div className="mt-5 flex gap-2.5">
+                    <button
+                      onClick={() => setConfirmOpen(false)}
+                      className="flex-1 rounded-xl border border-zinc-200 py-2.5 text-xs font-bold hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                    >
+                      Lanjut Mengerjakan
+                    </button>
+                    <button
+                      onClick={handleSubmit}
+                      className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white hover:bg-indigo-700"
+                    >
+                      Ya, Kumpulkan
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {questions.map((q, idx) => (
               <div

@@ -66,9 +66,9 @@ def _rule_based_correction(req: CorrectionRequest) -> dict:
             }
         )
 
-    # 2. Common Indonesian learner mistake: 好き with を instead of が
-    if "を好き" in corrected or "をすき" in corrected:
-        corrected = corrected.replace("を好き", "が好き").replace("をすき", "が好き")
+    # 2. Common Indonesian learner mistake: 好き with を instead of が (allows adverb like とても/少し in between)
+    if re.search(r"を([^。！？、]{0,6})(好き|すき)", corrected):
+        corrected = re.sub(r"を([^。！？、]{0,6})(好き|すき)", r"が\1\2", corrected)
         issues.append(
             {
                 "type": "Partikel (が vs を)",
@@ -86,9 +86,9 @@ def _rule_based_correction(req: CorrectionRequest) -> dict:
             }
         )
 
-    # 4. わかる / できる with を instead of が
-    if re.search(r"を(分かり|わかり|でき|出来)", corrected):
-        corrected = re.sub(r"を(分かり|わかり|でき|出来)", r"が\1", corrected)
+    # 4. わかる / できる with を instead of が (allows adverb like 少し/よく in between)
+    if re.search(r"を([^。！？、]{0,6})(分かり|わかり|でき|出来)", corrected):
+        corrected = re.sub(r"を([^。！？、]{0,6})(分かり|わかり|でき|出来)", r"が\1\2", corrected)
         issues.append(
             {
                 "type": "Partikel Kemampuan (が)",

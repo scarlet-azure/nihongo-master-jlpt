@@ -11,7 +11,7 @@ import {
   RotateCw,
   Volume2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { speakJapanese } from "@/lib/speech";
 import type { VocabItem } from "@/types/jlpt";
@@ -29,6 +29,32 @@ export function VocabModule({ items }: { items: VocabItem[] }) {
     if (category === "Semua") return items;
     return items.filter((v) => v.part_of_speech === category);
   }, [items, category]);
+
+  // QA Edge-case fix: reset cardIndex when switching JLPT level so index never goes out of bounds
+  useEffect(() => {
+    setCardIndex(0);
+    setFlipped(false);
+  }, [items]);
+
+  // Desktop UX: keyboard navigation in Flashcard 3D mode (Space=flip, Left/Right=prev/next)
+  useEffect(() => {
+    if (viewMode !== "flashcard" || filtered.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        setFlipped((f) => !f);
+      } else if (e.key === "ArrowRight") {
+        setCardIndex((prev) => (prev + 1) % filtered.length);
+        setFlipped(false);
+      } else if (e.key === "ArrowLeft") {
+        setCardIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+        setFlipped(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [viewMode, filtered.length]);
 
   const currentCard = filtered[cardIndex] || filtered[0];
 

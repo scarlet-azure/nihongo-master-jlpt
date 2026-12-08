@@ -9,7 +9,7 @@ import {
   Volume2,
   Wand2,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { speakJapanese } from "@/lib/speech";
 import { JLPT_LEVELS } from "@/types/jlpt";
@@ -78,8 +78,8 @@ const SCENARIOS = [
 function localFallbackCorrection(sentence: string, politeness: string): CorrectionResult {
   let corrected = sentence.trim();
   const issues: { type: string; detail: string }[] = [];
-  if (corrected.includes("を好き")) {
-    corrected = corrected.replaceAll("を好き", "が好き");
+  if (/を([^。！？、]{0,6})(好き|すき)/.test(corrected)) {
+    corrected = corrected.replace(/を([^。！？、]{0,6})(好き|すき)/g, "が$1$2");
     issues.push({
       type: "Partikel (が vs を)",
       detail: "Kata sifat 好き selalu menggunakan partikel が, bukan を.",
@@ -92,8 +92,8 @@ function localFallbackCorrection(sentence: string, politeness: string): Correcti
       detail: "Gunakan へ atau に untuk tujuan dengan kata kerja perpindahan tempat.",
     });
   }
-  if (/を(分かり|わかり|でき|出来)/.test(corrected)) {
-    corrected = corrected.replace(/を(分かり|わかり|でき|出来)/g, "が$1");
+  if (/を([^。！？、]{0,6})(分かり|わかり|でき|出来)/.test(corrected)) {
+    corrected = corrected.replace(/を([^。！？、]{0,6})(分かり|わかり|でき|出来)/g, "が$1$2");
     issues.push({
       type: "Partikel Kemampuan (が)",
       detail: "Kata kerja kemampuan (分かる / できる) berpasangan dengan partikel が.",
@@ -142,6 +142,11 @@ export default function AiSenseiPage() {
   ]);
   const [chatInput, setChatInput] = useState("");
   const [sendingChat, setSendingChat] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, sendingChat]);
 
   const handleCorrect = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,7 +234,7 @@ export default function AiSenseiPage() {
   };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <Navbar />
 
       <main className="mx-auto max-w-4xl space-y-6 px-4 pt-8 sm:px-6">
@@ -486,6 +491,14 @@ export default function AiSenseiPage() {
                     </div>
                   </div>
                 ))}
+                {sendingChat && (
+                  <div className="flex justify-start">
+                    <div className="rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800">
+                      AI Sensei sedang mengetik...
+                    </div>
+                  </div>
+                )}
+                <div ref={chatEndRef} />
               </div>
 
               <form onSubmit={handleSendChat} className="mt-4 flex gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">

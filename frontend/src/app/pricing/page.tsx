@@ -49,7 +49,7 @@ const PLANS = [
 
 export default function PricingPage() {
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">

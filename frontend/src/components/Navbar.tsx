@@ -6,13 +6,16 @@ import {
   BookOpen,
   Bot,
   Briefcase,
+  ChevronDown,
   Cloud,
   Crown,
   Flame,
   GraduationCap,
   Languages,
+  Menu,
   Moon,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   Trophy,
@@ -20,9 +23,30 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { LOCAL_DATASET } from "@/lib/api";
+
+const PRIMARY_NAV = [
+  { href: "/", label: "Belajar", icon: BookOpen },
+  { href: "/kana", label: "Kana", icon: Languages },
+  { href: "/tokutei", label: "Tokutei", icon: Briefcase },
+  { href: "/tryout", label: "Tryout", icon: Trophy },
+  { href: "/ai-sensei", label: "AI Sensei", icon: Bot },
+];
+
+const SECONDARY_NAV = [
+  { href: "/placement", label: "Tes Level (5 Mnt)", icon: GraduationCap, desc: "Ukur estimasi JLPT N5–N1" },
+  { href: "/sensei", label: "Dashboard LPK", icon: Users, desc: "Portal Sensei & laporan siswa" },
+  { href: "/pricing", label: "Paket Pro & LPK", icon: Crown, desc: "Upgrade akses penuh" },
+];
+
+const MOBILE_BOTTOM_NAV = [
+  { href: "/", label: "Belajar", icon: BookOpen },
+  { href: "/kana", label: "Kana", icon: Languages },
+  { href: "/tryout", label: "Tryout", icon: Trophy },
+  { href: "/ai-sensei", label: "AI Sensei", icon: Bot },
+];
 
 export function Navbar() {
   const pathname = usePathname();
@@ -39,7 +63,13 @@ export function Navbar() {
   } = useApp();
 
   const [searchOpen, setSearchOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [displayOpen, setDisplayOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [query, setQuery] = useState("");
+
+  const moreRef = useRef<HTMLDivElement | null>(null);
+  const displayRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -48,11 +78,33 @@ export function Navbar() {
         setSearchOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setSearchOpen(false);
+        setMoreOpen(false);
+        setDisplayOpen(false);
+        setDrawerOpen(false);
+      }
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+      if (displayRef.current && !displayRef.current.contains(e.target as Node)) {
+        setDisplayOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
   }, []);
+
+  // Close overlays on route change
+  useEffect(() => {
+    setDrawerOpen(false);
+    setMoreOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -78,164 +130,418 @@ export function Navbar() {
     };
   }, [query]);
 
-  const navLinks = [
-    { href: "/", label: "Belajar", icon: BookOpen },
-    { href: "/kana", label: "Kana", icon: Languages },
-    { href: "/tokutei", label: "Tokutei", icon: Briefcase },
-    { href: "/tryout", label: "Tryout", icon: Trophy },
-    { href: "/ai-sensei", label: "AI Sensei", icon: Bot },
-    { href: "/sensei", label: "LPK", icon: Users },
-    { href: "/placement", label: "Tes Level", icon: GraduationCap },
-    { href: "/pricing", label: "Pro", icon: Crown },
-  ];
+  const isSecondaryActive = SECONDARY_NAV.some((item) => item.href === pathname);
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/85">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-indigo-700 font-jp text-lg font-bold text-white shadow-sm">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/90">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
+          {/* Brand */}
+          <div className="flex min-w-0 items-center gap-4 lg:gap-6">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-indigo-700 font-jp text-lg font-bold text-white shadow-xs">
                 日
               </div>
               <div className="leading-tight">
-                <span className="block text-base font-extrabold tracking-tight text-zinc-900 dark:text-white">
+                <span className="block text-[15px] font-extrabold tracking-tight text-zinc-900 sm:text-base dark:text-white">
                   Nihongo<span className="text-red-600 dark:text-red-400">Master</span>
                 </span>
-                <span className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="hidden text-[11px] font-medium text-zinc-500 sm:block dark:text-zinc-400">
                   JLPT N5 – N1 Indonesia
                 </span>
               </div>
             </Link>
 
-            <nav className="hidden items-center gap-1 md:flex">
-              {navLinks.map(({ href, label, icon: Icon }) => {
+            {/* Desktop & Large Tablet Navigation (lg+) */}
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi Utama">
+              {PRIMARY_NAV.map(({ href, label, icon: Icon }) => {
                 const active = pathname === href;
                 return (
                   <Link
                     key={href}
                     href={href}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition ${
                       active
                         ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
                         : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-4 w-4 shrink-0" />
                     {label}
                   </Link>
                 );
               })}
+
+              {/* "Lainnya" Dropdown so header stays airy on desktop & tablet */}
+              <div className="relative" ref={moreRef}>
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((v) => !v)}
+                  className={`flex items-center gap-1 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                    isSecondaryActive || moreOpen
+                      ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                      : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  }`}
+                >
+                  Lainnya
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${moreOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                {moreOpen && (
+                  <div className="absolute top-full left-0 mt-2 w-64 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                    {SECONDARY_NAV.map(({ href, label, desc, icon: Icon }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        className={`flex items-start gap-3 rounded-xl p-2.5 transition ${
+                          pathname === href
+                            ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                            : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                        }`}
+                      >
+                        <div className="mt-0.5 rounded-lg bg-zinc-100 p-1.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-zinc-900 dark:text-white">{label}</p>
+                          <p className="text-[11px] text-zinc-500">{desc}</p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Right Action Controls */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* Search button */}
             <button
+              type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition hover:border-indigo-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+              className="flex h-9 items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium text-zinc-500 transition hover:border-indigo-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+              aria-label="Cari materi"
               title="Pencarian Cepat (Ctrl+K)"
             >
-              <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Cari materi...</span>
-              <kbd className="hidden rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 sm:inline dark:bg-zinc-800 dark:text-zinc-300">
+              <Search className="h-4 w-4 shrink-0" />
+              <span className="hidden xl:inline">Cari materi...</span>
+              <kbd className="hidden rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 xl:inline dark:bg-zinc-800 dark:text-zinc-300">
                 Ctrl K
               </kbd>
             </button>
 
-            <button
-              onClick={() => setShowFurigana(!showFurigana)}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                showFurigana
-                  ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
-                  : "border-zinc-200 bg-white text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
-              }`}
-              title="Tampilkan / Sembunyikan Kana"
-            >
-              かな
-            </button>
+            {/* Desktop/Tablet direct display toggles */}
+            <div className="hidden items-center gap-1.5 md:flex">
+              <button
+                type="button"
+                onClick={() => setShowFurigana(!showFurigana)}
+                className={`h-9 rounded-xl border px-2.5 text-xs font-bold transition ${
+                  showFurigana
+                    ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                    : "border-zinc-200 bg-white text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+                }`}
+                title="Tampilkan / Sembunyikan Furigana"
+              >
+                かな
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRomaji(!showRomaji)}
+                className={`h-9 rounded-xl border px-2.5 text-xs font-bold transition ${
+                  showRomaji
+                    ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                    : "border-zinc-200 bg-white text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+                }`}
+                title="Tampilkan / Sembunyikan Romaji"
+              >
+                ABC
+              </button>
+            </div>
 
-            <button
-              onClick={() => setShowRomaji(!showRomaji)}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                showRomaji
-                  ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
-                  : "border-zinc-200 bg-white text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
-              }`}
-              title="Tampilkan / Sembunyikan Romaji"
-            >
-              ABC
-            </button>
+            {/* Mobile compact Display Settings Popover (keeps mobile top bar spacious!) */}
+            <div className="relative md:hidden" ref={displayRef}>
+              <button
+                type="button"
+                onClick={() => setDisplayOpen((v) => !v)}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+                aria-label="Pengaturan Tampilan"
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+              </button>
 
-            <div className="hidden items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-700 sm:flex dark:bg-amber-950/50 dark:text-amber-300">
+              {displayOpen && (
+                <div className="absolute top-full right-0 mt-2 w-56 space-y-2 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    Tampilan Belajar
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowFurigana(!showFurigana)}
+                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold dark:bg-zinc-800"
+                  >
+                    <span>Furigana (かな)</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        showFurigana
+                          ? "bg-indigo-600 text-white"
+                          : "bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300"
+                      }`}
+                    >
+                      {showFurigana ? "ON" : "OFF"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowRomaji(!showRomaji)}
+                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold dark:bg-zinc-800"
+                  >
+                    <span>Romaji (ABC)</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        showRomaji
+                          ? "bg-indigo-600 text-white"
+                          : "bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300"
+                      }`}
+                    >
+                      {showRomaji ? "ON" : "OFF"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDarkMode(!darkMode)}
+                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold dark:bg-zinc-800"
+                  >
+                    <span>Mode Gelap</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        darkMode
+                          ? "bg-indigo-600 text-white"
+                          : "bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300"
+                      }`}
+                    >
+                      {darkMode ? "ON" : "OFF"}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Streak & XP (Desktop) */}
+            <div className="hidden h-9 items-center gap-1 rounded-xl bg-amber-50 px-2.5 text-xs font-bold text-amber-700 sm:flex dark:bg-amber-950/50 dark:text-amber-300">
               <Flame className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
               {progress.streakDays}h
             </div>
 
-            <div className="hidden items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-700 lg:flex dark:bg-emerald-950/50 dark:text-emerald-300">
+            <div className="hidden h-9 items-center gap-1 rounded-xl bg-emerald-50 px-2.5 text-xs font-bold text-emerald-700 xl:flex dark:bg-emerald-950/50 dark:text-emerald-300">
               <Sparkles className="h-3.5 w-3.5" />
               {progress.xp} XP
             </div>
 
+            {/* Auth / Account */}
             <Link
               href="/auth"
-              className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:border-indigo-400 hover:text-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+              className={`flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition ${
+                pathname === "/auth"
+                  ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                  : "border-zinc-200 bg-white text-zinc-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+              }`}
               title="Akun & Sinkronisasi Cloud"
             >
               {user ? (
                 <>
                   <Cloud
-                    className={`h-3.5 w-3.5 ${
+                    className={`h-4 w-4 shrink-0 ${
                       syncStatus === "synced" ? "text-emerald-500" : "text-indigo-500"
                     }`}
                   />
-                  <span className="hidden max-w-[80px] truncate sm:inline">
+                  <span className="hidden max-w-[76px] truncate sm:inline">
                     {user.name.split(" ")[0]}
                   </span>
                 </>
               ) : (
                 <>
-                  <UserCircle2 className="h-4 w-4" />
+                  <UserCircle2 className="h-4 w-4 shrink-0" />
                   <span className="hidden sm:inline">Masuk</span>
                 </>
               )}
             </Link>
 
+            {/* Dark Mode Toggle (Tablet/Desktop) */}
             <button
+              type="button"
               onClick={() => setDarkMode(!darkMode)}
-              className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-100 md:flex dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
               aria-label="Toggle Dark Mode"
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
+
+            {/* Tablet Hamburger Button (md to lg) */}
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-zinc-700 hover:bg-zinc-100 lg:hidden dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              aria-label="Buka Menu"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Nav */}
-        <div className="flex items-center justify-around border-t border-zinc-100 px-2 py-1.5 md:hidden dark:border-zinc-800">
-          {navLinks.map(({ href, label, icon: Icon }) => {
+      {/* Mobile Native-style Fixed Bottom Navigation Bar (< md) */}
+      <nav
+        aria-label="Navigasi Bawah Mobile"
+        className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200/90 bg-white/95 backdrop-blur-md md:hidden dark:border-zinc-800 dark:bg-zinc-950/95"
+      >
+        <div className="grid grid-cols-5 px-1 pt-1.5">
+          {MOBILE_BOTTOM_NAV.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
+                className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-bold transition ${
                   active
-                    ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
-                    : "text-zinc-600 dark:text-zinc-400"
+                    ? "text-indigo-600 dark:text-indigo-400"
+                    : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
+                <span
+                  className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                    active ? "bg-indigo-100 dark:bg-indigo-950/80" : ""
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span>{label}</span>
               </Link>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-bold transition ${
+              drawerOpen || isSecondaryActive || pathname === "/tokutei"
+                ? "text-indigo-600 dark:text-indigo-400"
+                : "text-zinc-500 dark:text-zinc-400"
+            }`}
+          >
+            <span
+              className={`flex h-7 w-11 items-center justify-center rounded-full ${
+                isSecondaryActive || pathname === "/tokutei"
+                  ? "bg-indigo-100 dark:bg-indigo-950/80"
+                  : ""
+              }`}
+            >
+              <Menu className="h-4 w-4" />
+            </span>
+            <span>Lainnya</span>
+          </button>
         </div>
-      </header>
+      </nav>
+
+      {/* Slide-Over Navigation Drawer (Mobile & Tablet) */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs lg:hidden"
+          onClick={() => setDrawerOpen(false)}
+        >
+          <div
+            className="flex h-full w-72 max-w-[85vw] flex-col justify-between bg-white p-5 shadow-2xl dark:bg-zinc-950"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-5 overflow-y-auto">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-extrabold text-zinc-900 dark:text-white">
+                  Menu NihongoMaster
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Streak & XP Card on Mobile */}
+              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-zinc-50 p-3 dark:bg-zinc-900">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase text-zinc-400">Streak</p>
+                  <p className="mt-0.5 flex items-center gap-1 text-sm font-black text-amber-600">
+                    <Flame className="h-3.5 w-3.5 fill-current" /> {progress.streakDays} Hari
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase text-zinc-400">Total XP</p>
+                  <p className="mt-0.5 flex items-center gap-1 text-sm font-black text-emerald-600">
+                    <Sparkles className="h-3.5 w-3.5" /> {progress.xp} XP
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                  Pembelajaran
+                </p>
+                {PRIMARY_NAV.map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                      pathname === href
+                        ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="space-y-1">
+                <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                  Fitur Lanjutan &amp; LPK
+                </p>
+                {SECONDARY_NAV.map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                      pathname === href
+                        ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <Link
+              href="/auth"
+              className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white hover:bg-indigo-700"
+            >
+              <UserCircle2 className="h-4 w-4" />
+              {user ? `Akun: ${user.name}` : "Masuk / Daftar Cloud Sync"}
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Quick Search Modal */}
       {searchOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-20 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-16 backdrop-blur-xs sm:pt-20"
           onClick={() => setSearchOpen(false)}
         >
           <div
@@ -252,6 +558,7 @@ export function Navbar() {
                 className="w-full bg-transparent text-sm outline-none dark:text-white"
               />
               <button
+                type="button"
                 onClick={() => setSearchOpen(false)}
                 className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >

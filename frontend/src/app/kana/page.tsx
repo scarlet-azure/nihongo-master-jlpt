@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, Flame, Grid, HelpCircle, Volume2, XCircle } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { useApp } from "@/components/Providers";
 import { speakJapanese } from "@/lib/speech";
@@ -110,9 +110,22 @@ export default function KanaPage() {
   const [mode, setMode] = useState<"chart" | "quiz">("chart");
   const [group, setGroup] = useState<"basic" | "dakuten">("basic");
 
-  const [quizQ, setQuizQ] = useState(() => makeQuizQuestion("hiragana"));
+  const [quizQ, setQuizQ] = useState({
+    char: "あ",
+    correctRomaji: "a",
+    options: ["a", "i", "u", "e"],
+  });
   const [selected, setSelected] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
+  const nextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setQuizQ(makeQuizQuestion(script));
+    setSelected(null);
+    return () => {
+      if (nextTimerRef.current) clearTimeout(nextTimerRef.current);
+    };
+  }, [script]);
 
   const visibleChars = useMemo(
     () => KANA_DATA.filter((c) => c.group === group),
@@ -134,14 +147,15 @@ export default function KanaPage() {
     } else {
       setStreak(0);
     }
-    setTimeout(() => {
+    if (nextTimerRef.current) clearTimeout(nextTimerRef.current);
+    nextTimerRef.current = setTimeout(() => {
       setSelected(null);
       setQuizQ(makeQuizQuestion(script));
     }, 850);
   };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <Navbar />
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 pt-8 sm:px-6">

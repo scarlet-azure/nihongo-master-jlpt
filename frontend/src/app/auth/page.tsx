@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Cloud,
   CloudOff,
+  Eye,
+  EyeOff,
   LogIn,
   LogOut,
   RefreshCw,
@@ -21,6 +23,7 @@ export default function AuthPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [targetLevel, setTargetLevel] = useState("N4");
   const [role, setRole] = useState("free");
   const [loading, setLoading] = useState(false);
@@ -51,10 +54,10 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <Navbar />
 
-      <main className="mx-auto max-w-lg px-4 pt-10 sm:px-6">
+      <main className="mx-auto max-w-lg px-4 pt-6 sm:pt-10 sm:px-6">
         {user ? (
           <div className="space-y-5 rounded-3xl border border-zinc-200 bg-white p-8 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex items-center justify-between">
@@ -209,18 +212,28 @@ export default function AuthPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                <label className="mb-1.5 block text-xs font-bold text-zinc-600 dark:text-zinc-300">
                   Kata Sandi
                 </label>
-                <input
-                  required
-                  type="password"
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700 dark:bg-zinc-800"
-                />
+                <div className="relative">
+                  <input
+                    required
+                    type={showPassword ? "text" : "password"}
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimal 6 karakter"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 pr-11 text-sm outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 dark:border-zinc-700 dark:bg-zinc-800 dark:focus:bg-zinc-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               {mode === "register" && (

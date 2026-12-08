@@ -36,7 +36,7 @@ export default async function KanjiDetailPage({
   if (!item) notFound();
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <Navbar />
       <main className="mx-auto max-w-3xl space-y-6 px-4 pt-8 sm:px-6">
         <Link

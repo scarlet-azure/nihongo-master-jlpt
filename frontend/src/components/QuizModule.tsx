@@ -27,8 +27,20 @@ export function QuizModule({ level }: { level: JlptLevel }) {
   };
 
   useEffect(() => {
-    loadQuiz();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    setLoading(true);
+    getDynamicQuiz(level, 8).then((data) => {
+      if (cancelled) return;
+      setQuestions(data);
+      setIndex(0);
+      setSelected(null);
+      setScore(0);
+      setFinished(false);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [level]);
 
   if (loading) {

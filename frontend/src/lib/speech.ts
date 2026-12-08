@@ -2,9 +2,34 @@
 
 import type { DialogueLine } from "@/types/jlpt";
 
+let cachedJaVoice: SpeechSynthesisVoice | null = null;
+
+function resolveJapaneseVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  if (cachedJaVoice) return cachedJaVoice;
+  const voices = window.speechSynthesis.getVoices();
+  const found =
+    voices.find((v) => v.lang.toLowerCase() === "ja-jp") ||
+    voices.find((v) => v.lang.toLowerCase().startsWith("ja")) ||
+    null;
+  if (found) cachedJaVoice = found;
+  return found;
+}
+
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    cachedJaVoice = null;
+    resolveJapaneseVoice();
+  };
+}
+
 export function stopSpeech(): void {
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+  try {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  } catch {
+    // ignore browser speech errors
   }
 }
 
@@ -12,24 +37,29 @@ export function speakJapanese(
   text: string,
   options?: { rate?: number; pitch?: number; onEnd?: () => void }
 ): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "ja-JP";
-  utterance.rate = options?.rate ?? 0.95;
-  utterance.pitch = options?.pitch ?? 1.0;
-
-  const voices = window.speechSynthesis.getVoices();
-  const jaVoice = voices.find((v) => v.lang.toLowerCase().startsWith("ja"));
-  if (jaVoice) utterance.voice = jaVoice;
-
-  if (options?.onEnd) {
-    utterance.onend = options.onEnd;
-    utterance.onerror = options.onEnd;
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    options?.onEnd?.();
+    return;
   }
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "ja-JP";
+    utterance.rate = options?.rate ?? 0.95;
+    utterance.pitch = options?.pitch ?? 1.0;
 
-  window.speechSynthesis.speak(utterance);
+    const jaVoice = resolveJapaneseVoice();
+    if (jaVoice) utterance.voice = jaVoice;
+
+    if (options?.onEnd) {
+      utterance.onend = options.onEnd;
+      utterance.onerror = options.onEnd;
+    }
+
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    options?.onEnd?.();
+  }
 }
 
 export function speakDialogue(
@@ -46,10 +76,10 @@ export function speakDialogue(
   }
 
   let cancelled = false;
-  window.speechSynthesis.cancel();
+  let timerId: ReturnType<typeof setTimeout> | null = null;
+  stopSpeech();
 
-  const voices = window.speechSynthesis.getVoices();
-  const jaVoice = voices.find((v) => v.lang.toLowerCase().startsWith("ja"));
+  const jaVoice = resolveJapaneseVoice();
 
   const playIndex = (idx: number) => {
     if (cancelled || idx >= lines.length) {
@@ -58,27 +88,32 @@ export function speakDialogue(
     }
     options.onLineStart?.(idx);
     const line = lines[idx];
-    const utterance = new SpeechSynthesisUtterance(line.jp);
-    utterance.lang = "ja-JP";
-    utterance.rate = options.rate;
-    utterance.pitch = line.pitch ?? 1.0;
-    if (jaVoice) utterance.voice = jaVoice;
+    try {
+      const utterance = new SpeechSynthesisUtterance(line.jp);
+      utterance.lang = "ja-JP";
+      utterance.rate = options.rate;
+      utterance.pitch = line.pitch ?? 1.0;
+      if (jaVoice) utterance.voice = jaVoice;
 
-    utterance.onend = () => {
-      if (!cancelled) {
-        setTimeout(() => playIndex(idx + 1), 380);
-      }
-    };
-    utterance.onerror = () => {
-      if (!cancelled) options.onComplete?.();
-    };
-    window.speechSynthesis.speak(utterance);
+      utterance.onend = () => {
+        if (!cancelled) {
+          timerId = setTimeout(() => playIndex(idx + 1), 380);
+        }
+      };
+      utterance.onerror = () => {
+        if (!cancelled) options.onComplete?.();
+      };
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      options.onComplete?.();
+    }
   };
 
   playIndex(0);
 
   return () => {
     cancelled = true;
-    window.speechSynthesis.cancel();
+    if (timerId) clearTimeout(timerId);
+    stopSpeech();
   };
 }

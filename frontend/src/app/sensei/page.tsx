@@ -213,7 +213,7 @@ export default function SenseiDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <Navbar />
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 pt-8 sm:px-6">
@@ -336,8 +336,66 @@ export default function SenseiDashboardPage() {
           </div>
         </div>
 
-        {/* Students Table */}
-        <div className="overflow-x-auto rounded-3xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        {/* Mobile Card View (< md) so Sensei never has to horizontally scroll a cramped table */}
+        <div className="space-y-3 md:hidden">
+          {filtered.map((s) => (
+            <div
+              key={s.id}
+              className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-bold text-zinc-900 dark:text-white">{s.name}</p>
+                  <p className="text-[11px] text-zinc-500">{s.email}</p>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                    s.status === "Siap Ujian"
+                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                      : s.status === "Perlu Pendampingan"
+                        ? "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                        : "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
+                  }`}
+                >
+                  {s.status}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-zinc-50 p-2.5 text-center text-xs dark:bg-zinc-800/70">
+                <div>
+                  <p className="text-[10px] text-zinc-400">Target</p>
+                  <p className="font-bold text-indigo-600 dark:text-indigo-400">{s.target_level}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-zinc-400">Streak</p>
+                  <p className="font-bold text-amber-600">{s.streak_days} hr</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-zinc-400">Tryout</p>
+                  <p className="font-bold">
+                    {s.last_tryout_score > 0 ? `${s.last_tryout_score}/180` : "—"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <div className="flex justify-between text-[11px] font-semibold text-zinc-500">
+                  <span>Penguasaan: {s.mastered_count} materi</span>
+                  <span>{s.mastery_pct}%</span>
+                </div>
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                  <div
+                    className="h-full rounded-full bg-indigo-600"
+                    style={{ width: `${s.mastery_pct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop & Tablet Table View (md+) */}
+        <div className="hidden overflow-x-auto rounded-3xl border border-zinc-200 bg-white shadow-xs md:block dark:border-zinc-800 dark:bg-zinc-900">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-zinc-100 bg-zinc-50 text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/50">
               <tr>
