@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,18 +17,28 @@ from app.services.auth_service import (
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
-def _set_auth_cookie(response: Response, token: str) -> None:
+def _set_auth_cookie(request: Request, response: Response, token: str) -> None:
+    is_https = (
+        request.headers.get("x-forwarded-proto", "").lower() == "https"
+        or request.url.scheme == "https"
+    )
     response.set_cookie(
         key="access_token",
         value=token,
         httponly=True,
+        secure=is_https,
         samesite="lax",
         max_age=60 * 60 * 24 * 7,
     )
 
 
 @router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
-async def register(payload: UserRegister, response: Response, db: AsyncSession = Depends(get_db)):
+async def register(
+    payload: UserRegister,
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
     existing = await db.execute(select(User).where(User.email == payload.email.lower()))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email sudah terdaftar. Silakan masuk.")
@@ -46,12 +56,17 @@ async def register(payload: UserRegister, response: Response, db: AsyncSession =
     await db.refresh(user)
 
     token = create_access_token(user.id)
-    _set_auth_cookie(response, token)
+    _set_auth_cookie(request, response, token)
     return AuthResponse(access_token=token, user=UserOut.model_validate(user))
 
 
 @router.post("/login", response_model=AuthResponse)
-async def login(payload: UserLogin, response: Response, db: AsyncSession = Depends(get_db)):
+async def login(
+    payload: UserLogin,
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
     result = await db.execute(select(User).where(User.email == payload.email.lower()))
     user = result.scalar_one_or_none()
     if not user or not verify_password(payload.password, user.hashed_password):
@@ -65,7 +80,7 @@ async def login(payload: UserLogin, response: Response, db: AsyncSession = Depen
         await db.refresh(user)
 
     token = create_access_token(user.id)
-    _set_auth_cookie(response, token)
+    _set_auth_cookie(request, response, token)
     return AuthResponse(access_token=token, user=UserOut.model_validate(user))
 
 

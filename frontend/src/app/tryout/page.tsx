@@ -20,6 +20,7 @@ import { JLPT_LEVELS, type DynamicQuizItem, type JlptLevel } from "@/types/jlpt"
 export default function TryoutPage() {
   const { progress, updateProgress } = useApp();
   const [level, setLevel] = useState<JlptLevel>("N5");
+  const [packSize, setPackSize] = useState<"mini" | "standard" | "full">("standard");
   const [status, setStatus] = useState<"idle" | "running" | "finished">("idle");
   const [questions, setQuestions] = useState<DynamicQuizItem[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -53,8 +54,8 @@ export default function TryoutPage() {
   }, []);
 
   const startTryout = (lvl: JlptLevel) => {
-    const qs = buildLocalTryout(lvl);
-    const limit = 900; // 15 minutes mini-tryout
+    const qs = buildLocalTryout(lvl, packSize);
+    const limit = packSize === "mini" ? 900 : packSize === "standard" ? 1500 : 2400;
     setLevel(lvl);
     setQuestions(qs);
     setAnswers({});
@@ -152,6 +153,28 @@ export default function TryoutPage() {
                     <p className="mt-1 text-[11px] text-zinc-500">
                       Lulus ≥ {lvl === "N5" ? 80 : lvl === "N4" ? 90 : lvl === "N3" ? 95 : lvl === "N2" ? 90 : 100}/180
                     </p>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-5 grid gap-2.5 sm:grid-cols-3">
+                {[
+                  { id: "mini" as const, title: "Mini Tryout", desc: "±12 soal • 15 menit (cepat)" },
+                  { id: "standard" as const, title: "Tryout Standar", desc: "±17 soal • 25 menit (rekomendasi)" },
+                  { id: "full" as const, title: "Full Endurance Drill", desc: "±24+ soal • 40 menit (intensif)" },
+                ].map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPackSize(p.id)}
+                    className={`rounded-2xl border p-3.5 text-left transition ${
+                      packSize === p.id
+                        ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50"
+                        : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-800"
+                    }`}
+                  >
+                    <p className="text-xs font-extrabold text-zinc-900 dark:text-white">{p.title}</p>
+                    <p className="mt-0.5 text-[11px] text-zinc-500">{p.desc}</p>
                   </button>
                 ))}
               </div>

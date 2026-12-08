@@ -7,8 +7,12 @@ import asyncio
 import unittest
 from datetime import datetime, timedelta, timezone
 
+from pydantic import ValidationError
+
 from app.database import AsyncSessionLocal, Base, engine
 from app.routers.ai_sensei import CorrectionRequest, _rule_based_correction
+from app.routers.lpk import _mask_email, _sanitize_csv_cell
+from app.schemas import UserRegister
 from app.seed import seed_database
 from app.services.auth_service import (
     create_access_token,
@@ -124,6 +128,21 @@ class TestNihongoMasterQA(unittest.TestCase):
         r5 = _rule_based_correction(CorrectionRequest(sentence="Watashi wa gakusei desu"))
         issue_types = [i["type"] for i in r5["issues"]]
         self.assertIn("Penulisan", issue_types)
+
+    # 6. Security Hardening Tests
+    def test_security_prevents_privilege_escalation_on_register(self):
+        with self.assertRaises(ValidationError):
+            UserRegister(email="hacker@evil.com", name="Hacker", password="password123", role="lpk_admin")
+        with self.assertRaises(ValidationError):
+            UserRegister(email="hacker2@evil.com", name="Hacker", password="password123", role="pro")
+        ok = UserRegister(email="siswa@ok.id", name="Siswa", password="password123", role="lpk_student")
+        self.assertEqual(ok.role, "lpk_student")
+
+    def test_security_csv_injection_and_pii_masking(self):
+        self.assertEqual(_sanitize_csv_cell("=CMD|'/C calc'!A0"), "'=CMD|'/C calc'!A0")
+        self.assertEqual(_sanitize_csv_cell("+1+1"), "'+1+1")
+        self.assertEqual(_sanitize_csv_cell("Budi Santoso"), "Budi Santoso")
+        self.assertEqual(_mask_email("budi@lpk.id"), "b***@lpk.id")
 
 
 if __name__ == "__main__":

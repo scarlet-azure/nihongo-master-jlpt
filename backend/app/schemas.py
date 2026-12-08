@@ -9,7 +9,8 @@ class UserRegister(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     password: str = Field(min_length=6, max_length=128)
     target_level: str = Field(default="N5", pattern="^N[1-5]$")
-    role: str = Field(default="free", pattern="^(free|pro|lpk_admin|lpk_student)$")
+    # Security: prevent privilege escalation — only allow free or lpk_student via public registration
+    role: str = Field(default="free", pattern="^(free|lpk_student)$")
 
 
 class UserLogin(BaseModel):

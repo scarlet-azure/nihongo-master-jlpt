@@ -82,3 +82,12 @@ async def get_current_user(user: User | None = Depends(get_optional_user)) -> Us
             detail="Silakan masuk terlebih dahulu untuk mengakses fitur ini.",
         )
     return user
+
+
+async def require_lpk_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != "lpk_admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak. Fitur ini khusus untuk Admin / Sensei LPK.",
+        )
+    return user

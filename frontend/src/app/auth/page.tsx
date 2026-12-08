@@ -265,7 +265,6 @@ export default function AuthPage() {
                     >
                       <option value="free">Pelajar Mandiri</option>
                       <option value="lpk_student">Siswa LPK</option>
-                      <option value="lpk_admin">Sensei / Admin LPK</option>
                     </select>
                   </div>
                 </div>

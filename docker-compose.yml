@@ -2,32 +2,30 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=25"]
     environment:
-      POSTGRES_USER: nihongo
-      POSTGRES_PASSWORD: nihongo_secret
-      POSTGRES_DB: nihongomaster
+      POSTGRES_USER: ${POSTGRES_USER:-nihongo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nihongo_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-nihongomaster}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
+    mem_limit: 192m
 
   backend:
     build: ./backend
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+asyncpg://nihongo:nihongo_secret@postgres:5432/nihongomaster
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-nihongo}:${POSTGRES_PASSWORD:-nihongo_secret}@postgres:5432/${POSTGRES_DB:-nihongomaster}
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
       CORS_ORIGINS: ${CORS_ORIGINS:-https://belajarjepang.id,https://www.belajarjepang.id,http://localhost:3000}
+      ENABLE_DOCS: ${ENABLE_DOCS:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
     depends_on:
       - postgres
-      - redis
     ports:
       - "127.0.0.1:8181:8000"
+    mem_limit: 256m
 
   frontend:
     build:
@@ -39,6 +37,7 @@ services:
       - backend
     ports:
       - "127.0.0.1:8180:3000"
+    mem_limit: 256m
 
 volumes:
   postgres_data:

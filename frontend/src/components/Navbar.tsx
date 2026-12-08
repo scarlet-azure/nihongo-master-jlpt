@@ -30,12 +30,12 @@ import { LOCAL_DATASET } from "@/lib/api";
 const PRIMARY_NAV = [
   { href: "/", label: "Belajar", icon: BookOpen },
   { href: "/kana", label: "Kana", icon: Languages },
-  { href: "/tokutei", label: "Tokutei", icon: Briefcase },
   { href: "/tryout", label: "Tryout", icon: Trophy },
   { href: "/ai-sensei", label: "AI Sensei", icon: Bot },
 ];
 
 const SECONDARY_NAV = [
+  { href: "/tokutei", label: "Tokutei Ginou & Mensetsu", icon: Briefcase, desc: "Kosakata kerja Jepang & wawancara" },
   { href: "/placement", label: "Tes Level (5 Mnt)", icon: GraduationCap, desc: "Ukur estimasi JLPT N5–N1" },
   { href: "/sensei", label: "Dashboard LPK", icon: Users, desc: "Portal Sensei & laporan siswa" },
   { href: "/pricing", label: "Paket Pro & LPK", icon: Crown, desc: "Upgrade akses penuh" },
@@ -99,10 +99,10 @@ export function Navbar() {
     };
   }, []);
 
-  // Close overlays on route change
   useEffect(() => {
     setDrawerOpen(false);
     setMoreOpen(false);
+    setDisplayOpen(false);
     setSearchOpen(false);
   }, [pathname]);
 
@@ -118,7 +118,7 @@ export function Navbar() {
             v.romaji.toLowerCase().includes(q) ||
             v.meaning_id.toLowerCase().includes(q)
         )
-        .slice(0, 5),
+        .slice(0, 6),
       kanjis: LOCAL_DATASET.kanjis
         .filter((k) => k.character.includes(q) || k.meaning_id.toLowerCase().includes(q))
         .slice(0, 4),
@@ -134,11 +134,10 @@ export function Navbar() {
 
   return (
     <>
-      {/* Top Bar */}
       <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/90">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
-          {/* Brand */}
-          <div className="flex min-w-0 items-center gap-4 lg:gap-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-3 sm:h-16 sm:px-6">
+          {/* Left: Brand + Primary Nav (guaranteed zero overlap at all widths) */}
+          <div className="flex shrink-0 items-center gap-4 xl:gap-6">
             <Link href="/" className="flex shrink-0 items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-indigo-700 font-jp text-lg font-bold text-white shadow-xs">
                 日
@@ -147,21 +146,21 @@ export function Navbar() {
                 <span className="block text-[15px] font-extrabold tracking-tight text-zinc-900 sm:text-base dark:text-white">
                   Nihongo<span className="text-red-600 dark:text-red-400">Master</span>
                 </span>
-                <span className="hidden text-[11px] font-medium text-zinc-500 sm:block dark:text-zinc-400">
+                <span className="hidden text-[10px] font-medium text-zinc-500 sm:block dark:text-zinc-400">
                   JLPT N5 – N1 Indonesia
                 </span>
               </div>
             </Link>
 
-            {/* Desktop & Large Tablet Navigation (lg+) */}
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi Utama">
+            {/* Desktop Navigation (lg+) — compact 4 primary + Lainnya dropdown */}
+            <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Navigasi Utama">
               {PRIMARY_NAV.map(({ href, label, icon: Icon }) => {
                 const active = pathname === href;
                 return (
                   <Link
                     key={href}
                     href={href}
-                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold transition xl:px-3 xl:text-sm ${
                       active
                         ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
                         : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -173,12 +172,11 @@ export function Navbar() {
                 );
               })}
 
-              {/* "Lainnya" Dropdown so header stays airy on desktop & tablet */}
               <div className="relative" ref={moreRef}>
                 <button
                   type="button"
                   onClick={() => setMoreOpen((v) => !v)}
-                  className={`flex items-center gap-1 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                  className={`flex items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold transition xl:px-3 xl:text-sm ${
                     isSecondaryActive || moreOpen
                       ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
                       : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -186,12 +184,12 @@ export function Navbar() {
                 >
                   Lainnya
                   <ChevronDown
-                    className={`h-4 w-4 transition-transform ${moreOpen ? "rotate-180" : ""}`}
+                    className={`h-3.5 w-3.5 transition-transform ${moreOpen ? "rotate-180" : ""}`}
                   />
                 </button>
 
                 {moreOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-64 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                  <div className="absolute top-full left-0 mt-2 w-68 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                     {SECONDARY_NAV.map(({ href, label, desc, icon: Icon }) => (
                       <Link
                         key={href}
@@ -217,71 +215,49 @@ export function Navbar() {
             </nav>
           </div>
 
-          {/* Right Action Controls */}
+          {/* Right: Clean, non-crowded utility actions */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Search button */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-9 items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium text-zinc-500 transition hover:border-indigo-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium text-zinc-500 transition hover:border-indigo-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
               aria-label="Cari materi"
               title="Pencarian Cepat (Ctrl+K)"
             >
               <Search className="h-4 w-4 shrink-0" />
-              <span className="hidden xl:inline">Cari materi...</span>
-              <kbd className="hidden rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 xl:inline dark:bg-zinc-800 dark:text-zinc-300">
+              <span className="hidden xl:inline">Cari...</span>
+              <kbd className="hidden rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 2xl:inline dark:bg-zinc-800 dark:text-zinc-300">
                 Ctrl K
               </kbd>
             </button>
 
-            {/* Desktop/Tablet direct display toggles */}
-            <div className="hidden items-center gap-1.5 md:flex">
-              <button
-                type="button"
-                onClick={() => setShowFurigana(!showFurigana)}
-                className={`h-9 rounded-xl border px-2.5 text-xs font-bold transition ${
-                  showFurigana
-                    ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
-                    : "border-zinc-200 bg-white text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
-                }`}
-                title="Tampilkan / Sembunyikan Furigana"
-              >
-                かな
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowRomaji(!showRomaji)}
-                className={`h-9 rounded-xl border px-2.5 text-xs font-bold transition ${
-                  showRomaji
-                    ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
-                    : "border-zinc-200 bg-white text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
-                }`}
-                title="Tampilkan / Sembunyikan Romaji"
-              >
-                ABC
-              </button>
-            </div>
-
-            {/* Mobile compact Display Settings Popover (keeps mobile top bar spacious!) */}
-            <div className="relative md:hidden" ref={displayRef}>
+            {/* Unified Display Settings Popover (かな / ABC / Dark Mode) — keeps navbar super clean! */}
+            <div className="relative" ref={displayRef}>
               <button
                 type="button"
                 onClick={() => setDisplayOpen((v) => !v)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+                className={`flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition ${
+                  displayOpen
+                    ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                    : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+                }`}
                 aria-label="Pengaturan Tampilan"
+                title="Pengaturan Furigana, Romaji & Tema"
               >
-                <SlidersHorizontal className="h-4 w-4" />
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden sm:inline">かな/ABC</span>
               </button>
 
               {displayOpen && (
-                <div className="absolute top-full right-0 mt-2 w-56 space-y-2 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                <div className="absolute top-full right-0 mt-2 w-60 space-y-2 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                     Tampilan Belajar
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowFurigana(!showFurigana)}
-                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold dark:bg-zinc-800"
+                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700"
                   >
                     <span>Furigana (かな)</span>
                     <span
@@ -297,7 +273,7 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => setShowRomaji(!showRomaji)}
-                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold dark:bg-zinc-800"
+                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700"
                   >
                     <span>Romaji (ABC)</span>
                     <span
@@ -313,9 +289,12 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => setDarkMode(!darkMode)}
-                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold dark:bg-zinc-800"
+                    className="flex w-full items-center justify-between rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700"
                   >
-                    <span>Mode Gelap</span>
+                    <span className="flex items-center gap-1.5">
+                      {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                      Mode Gelap
+                    </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         darkMode
@@ -330,21 +309,19 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Streak & XP (Desktop) */}
-            <div className="hidden h-9 items-center gap-1 rounded-xl bg-amber-50 px-2.5 text-xs font-bold text-amber-700 sm:flex dark:bg-amber-950/50 dark:text-amber-300">
+            {/* Streak badge (md+) */}
+            <div
+              className="hidden h-9 items-center gap-1 rounded-xl bg-amber-50 px-2.5 text-xs font-bold text-amber-700 md:flex dark:bg-amber-950/50 dark:text-amber-300"
+              title={`Streak ${progress.streakDays} hari • ${progress.xp} XP`}
+            >
               <Flame className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-              {progress.streakDays}h
-            </div>
-
-            <div className="hidden h-9 items-center gap-1 rounded-xl bg-emerald-50 px-2.5 text-xs font-bold text-emerald-700 xl:flex dark:bg-emerald-950/50 dark:text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              {progress.xp} XP
+              <span>{progress.streakDays}h</span>
             </div>
 
             {/* Auth / Account */}
             <Link
               href="/auth"
-              className={`flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition ${
+              className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-xs font-bold transition ${
                 pathname === "/auth"
                   ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
                   : "border-zinc-200 bg-white text-zinc-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
@@ -370,17 +347,7 @@ export function Navbar() {
               )}
             </Link>
 
-            {/* Dark Mode Toggle (Tablet/Desktop) */}
-            <button
-              type="button"
-              onClick={() => setDarkMode(!darkMode)}
-              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-100 md:flex dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              aria-label="Toggle Dark Mode"
-            >
-              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            {/* Tablet Hamburger Button (md to lg) */}
+            {/* Tablet/Mobile Drawer Trigger (< lg) */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -427,16 +394,14 @@ export function Navbar() {
             type="button"
             onClick={() => setDrawerOpen(true)}
             className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-bold transition ${
-              drawerOpen || isSecondaryActive || pathname === "/tokutei"
+              drawerOpen || isSecondaryActive
                 ? "text-indigo-600 dark:text-indigo-400"
                 : "text-zinc-500 dark:text-zinc-400"
             }`}
           >
             <span
               className={`flex h-7 w-11 items-center justify-center rounded-full ${
-                isSecondaryActive || pathname === "/tokutei"
-                  ? "bg-indigo-100 dark:bg-indigo-950/80"
-                  : ""
+                isSecondaryActive ? "bg-indigo-100 dark:bg-indigo-950/80" : ""
               }`}
             >
               <Menu className="h-4 w-4" />
@@ -470,7 +435,6 @@ export function Navbar() {
                 </button>
               </div>
 
-              {/* Streak & XP Card on Mobile */}
               <div className="grid grid-cols-2 gap-2 rounded-2xl bg-zinc-50 p-3 dark:bg-zinc-900">
                 <div>
                   <p className="text-[10px] font-semibold uppercase text-zinc-400">Streak</p>
@@ -508,7 +472,7 @@ export function Navbar() {
 
               <div className="space-y-1">
                 <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                  Fitur Lanjutan &amp; LPK
+                  Tokutei Ginou &amp; Fitur Lanjutan
                 </p>
                 {SECONDARY_NAV.map(({ href, label, icon: Icon }) => (
                   <Link
@@ -554,7 +518,7 @@ export function Navbar() {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari kosakata, kanji, romaji, atau pola tata bahasa..."
+                placeholder="Cari kosakata, frasa harian, kanji, romaji, atau bunpou..."
                 className="w-full bg-transparent text-sm outline-none dark:text-white"
               />
               <button
@@ -569,14 +533,14 @@ export function Navbar() {
             <div className="max-h-96 overflow-y-auto p-3">
               {!query.trim() ? (
                 <p className="py-8 text-center text-xs text-zinc-500">
-                  Ketik kata Jepang, romaji, atau arti bahasa Indonesia (misal: &quot;makan&quot;, &quot;taberu&quot;, &quot;学&quot;, &quot;おかげで&quot;).
+                  Ketik kata Jepang, romaji, atau arti Indonesia (misal: &quot;konbini&quot;, &quot;permisi&quot;, &quot;学&quot;, &quot;おかげで&quot;).
                 </p>
               ) : (
                 <div className="space-y-4">
                   {searchResults.vocabs.length > 0 && (
                     <div>
                       <p className="mb-1.5 px-2 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                        Kosakata (Goi)
+                        Kosakata &amp; Frasa Harian
                       </p>
                       {searchResults.vocabs.map((v) => (
                         <Link

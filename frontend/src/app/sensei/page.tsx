@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import {
   AlertTriangle,
   Award,
   CheckCircle2,
   Download,
   Flame,
+  Lock,
   Search,
   UserPlus,
   Users,
@@ -13,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Navbar } from "@/components/Navbar";
+import { useApp } from "@/components/Providers";
 import { JLPT_LEVELS } from "@/types/jlpt";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
@@ -92,6 +95,8 @@ const FALLBACK_STUDENTS: StudentRow[] = [
 ];
 
 export default function SenseiDashboardPage() {
+  const { user, token } = useApp();
+  const isSenseiAdmin = user?.role === "lpk_admin";
   const [students, setStudents] = useState<StudentRow[]>(FALLBACK_STUDENTS);
   const [search, setSearch] = useState("");
   const [levelFilter, setLevelFilter] = useState("ALL");
@@ -104,7 +109,9 @@ export default function SenseiDashboardPage() {
 
   const loadOverview = async () => {
     try {
-      const res = await fetch(`${API_BASE}/lpk/overview`);
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${API_BASE}/lpk/overview`, { headers, credentials: "include" });
       if (!res.ok) throw new Error();
       const data = await res.json();
       if (Array.isArray(data.students) && data.students.length > 0) {
@@ -117,7 +124,8 @@ export default function SenseiDashboardPage() {
 
   useEffect(() => {
     void loadOverview();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   const filtered = useMemo(() => {
     return students.filter((s) => {
@@ -145,16 +153,20 @@ export default function SenseiDashboardPage() {
   const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch(`${API_BASE}/lpk/students`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
+        credentials: "include",
         body: JSON.stringify({ name: newName, email: newEmail, target_level: newLevel }),
       });
       if (res.ok) {
         await loadOverview();
         setNotice(`Siswa ${newName} berhasil ditambahkan (password awal: siswa123).`);
       } else {
-        throw new Error();
+        const err = await res.json().catch(() => ({}));
+        setNotice(err.detail || "Masuk sebagai Admin LPK (sensei@lpk.id) untuk menyimpan siswa ke server.");
       }
     } catch {
       setStudents((prev) => [
@@ -245,6 +257,21 @@ export default function SenseiDashboardPage() {
             </button>
           </div>
         </div>
+
+        {!isSenseiAdmin && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+            <span className="flex items-center gap-2 font-medium">
+              <Lock className="h-4 w-4 shrink-0" />
+              Mode Preview (email siswa disamarkan demi privasi). Masuk sebagai Admin LPK (sensei@lpk.id) untuk kelola siswa penuh.
+            </span>
+            <Link
+              href="/auth"
+              className="rounded-lg bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700"
+            >
+              Masuk Sensei
+            </Link>
+          </div>
+        )}
 
         {notice && (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">

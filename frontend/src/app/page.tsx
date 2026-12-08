@@ -260,7 +260,7 @@ export default function HomePage() {
             {tab === "bunpou" && <GrammarModule items={grammars} />}
             {tab === "choukai" && <ChoukaiModule items={choukais} />}
             {tab === "kuis" && <QuizModule level={level} />}
-            {tab === "fsrs" && <FsrsModule vocabs={vocabs} />}
+            {tab === "fsrs" && <FsrsModule vocabs={vocabs} kanjis={kanjis} grammars={grammars} />}
           </div>
         </section>
       </main>

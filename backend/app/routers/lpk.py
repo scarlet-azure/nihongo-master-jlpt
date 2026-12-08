@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models import TryoutAttempt, User, UserProgressSnapshot
-from app.services.auth_service import hash_password
+from app.services.auth_service import get_optional_user, hash_password, require_lpk_admin
 
 router = APIRouter(prefix="/lpk", tags=["Dashboard Sensei (B2B LPK)"])
 
@@ -21,7 +21,24 @@ class CreateLpkStudentRequest(BaseModel):
     target_level: str = Field(default="N4", pattern="^N[1-5]$")
 
 
-async def _collect_students_report(db: AsyncSession) -> list[dict]:
+def _mask_email(email: str) -> str:
+    parts = email.split("@", 1)
+    if len(parts) != 2:
+        return "***"
+    local = parts[0]
+    masked_local = local[0] + "***" if len(local) > 1 else "***"
+    return f"{masked_local}@{parts[1]}"
+
+
+def _sanitize_csv_cell(value: object) -> str:
+    """Prevent CSV Formula Injection (Excel/Sheets) on leading =, +, -, @."""
+    s = str(value)
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
+
+async def _collect_students_report(db: AsyncSession, mask_pii: bool = False) -> list[dict]:
     res = await db.execute(
         select(User).where(User.role.in_(["lpk_student", "free", "pro"])).order_by(User.xp.desc())
     )
@@ -57,7 +74,7 @@ async def _collect_students_report(db: AsyncSession) -> list[dict]:
             {
                 "id": u.id,
                 "name": u.name,
-                "email": u.email,
+                "email": _mask_email(u.email) if mask_pii else u.email,
                 "target_level": u.target_level,
                 "streak_days": u.streak_days,
                 "xp": u.xp,
@@ -73,8 +90,12 @@ async def _collect_students_report(db: AsyncSession) -> list[dict]:
 
 
 @router.get("/overview")
-async def get_lpk_overview(db: AsyncSession = Depends(get_db)):
-    students = await _collect_students_report(db)
+async def get_lpk_overview(
+    user: User | None = Depends(get_optional_user),
+    db: AsyncSession = Depends(get_db),
+):
+    is_admin = bool(user and user.role == "lpk_admin")
+    students = await _collect_students_report(db, mask_pii=not is_admin)
     total = len(students)
     ready = sum(1 for s in students if s["status"] == "Siap Ujian")
     need_help = sum(1 for s in students if s["status"] == "Perlu Pendampingan")
@@ -83,6 +104,7 @@ async def get_lpk_overview(db: AsyncSession = Depends(get_db)):
     avg_streak = round(sum(s["streak_days"] for s in students) / total, 1) if total else 0
 
     return {
+        "is_admin": is_admin,
         "summary": {
             "total_students": total,
             "ready_for_exam": ready,
@@ -95,7 +117,11 @@ async def get_lpk_overview(db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/students")
-async def add_lpk_student(payload: CreateLpkStudentRequest, db: AsyncSession = Depends(get_db)):
+async def add_lpk_student(
+    payload: CreateLpkStudentRequest,
+    _admin: User = Depends(require_lpk_admin),
+    db: AsyncSession = Depends(get_db),
+):
     existing = await db.execute(select(User).where(User.email == payload.email.lower()))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email siswa sudah terdaftar.")
@@ -123,8 +149,11 @@ async def add_lpk_student(payload: CreateLpkStudentRequest, db: AsyncSession = D
 
 
 @router.get("/export-csv")
-async def export_lpk_csv(db: AsyncSession = Depends(get_db)):
-    students = await _collect_students_report(db)
+async def export_lpk_csv(
+    _admin: User = Depends(require_lpk_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    students = await _collect_students_report(db, mask_pii=False)
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(
@@ -144,16 +173,16 @@ async def export_lpk_csv(db: AsyncSession = Depends(get_db)):
     for s in students:
         writer.writerow(
             [
-                s["id"],
-                s["name"],
-                s["email"],
-                s["target_level"],
-                s["streak_days"],
-                s["xp"],
-                s["mastered_count"],
-                s["last_tryout_score"],
-                s["status"],
-                s["last_active_date"],
+                _sanitize_csv_cell(s["id"]),
+                _sanitize_csv_cell(s["name"]),
+                _sanitize_csv_cell(s["email"]),
+                _sanitize_csv_cell(s["target_level"]),
+                _sanitize_csv_cell(s["streak_days"]),
+                _sanitize_csv_cell(s["xp"]),
+                _sanitize_csv_cell(s["mastered_count"]),
+                _sanitize_csv_cell(s["last_tryout_score"]),
+                _sanitize_csv_cell(s["status"]),
+                _sanitize_csv_cell(s["last_active_date"]),
             ]
         )
 

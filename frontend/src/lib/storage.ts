@@ -110,10 +110,12 @@ export function scheduleLocalFsrs(
   const nextReview = new Date(now.getTime() + intervalDays * 86400000);
   const intervalLabel =
     intervalDays < 0.05
-      ? "10 menit"
+      ? "10 mnt"
       : intervalDays < 1
         ? "12 jam"
-        : `${Math.round(intervalDays)} hari`;
+        : intervalDays >= 30
+          ? `${(intervalDays / 30).toFixed(1)} bln`
+          : `${Math.round(intervalDays)} hr`;
 
   return {
     card: {
@@ -130,4 +132,14 @@ export function scheduleLocalFsrs(
     },
     intervalLabel,
   };
+}
+
+export function estimateRetrievability(card: LocalSrsCard | undefined): number {
+  if (!card || !card.last_review_at || card.reps === 0) return 100;
+  const elapsedDays = Math.max(
+    0,
+    (Date.now() - new Date(card.last_review_at).getTime()) / 86400000
+  );
+  const r = Math.pow(1 + elapsedDays / (9 * Math.max(card.stability, 0.1)), -1);
+  return Math.round(r * 100);
 }

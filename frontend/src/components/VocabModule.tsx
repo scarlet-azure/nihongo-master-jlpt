@@ -16,7 +16,7 @@ import { useApp } from "@/components/Providers";
 import { speakJapanese } from "@/lib/speech";
 import type { VocabItem } from "@/types/jlpt";
 
-const CATEGORIES = ["Semua", "Kata Benda", "Kata Kerja", "Kata Sifat", "Ungkapan"];
+const CATEGORIES = ["Semua", "Frasa Harian", "Kata Benda", "Kata Kerja", "Kata Sifat", "Ungkapan"];
 
 export function VocabModule({ items }: { items: VocabItem[] }) {
   const { showFurigana, showRomaji, progress, toggleMastered } = useApp();

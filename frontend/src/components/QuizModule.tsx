@@ -8,6 +8,7 @@ import type { DynamicQuizItem, JlptLevel } from "@/types/jlpt";
 
 export function QuizModule({ level }: { level: JlptLevel }) {
   const { updateProgress } = useApp();
+  const [quizSize, setQuizSize] = useState(12);
   const [questions, setQuestions] = useState<DynamicQuizItem[]>([]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -15,9 +16,9 @@ export function QuizModule({ level }: { level: JlptLevel }) {
   const [finished, setFinished] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const loadQuiz = async () => {
+  const loadQuiz = async (count = quizSize) => {
     setLoading(true);
-    const data = await getDynamicQuiz(level, 8);
+    const data = await getDynamicQuiz(level, count);
     setQuestions(data);
     setIndex(0);
     setSelected(null);
@@ -29,7 +30,7 @@ export function QuizModule({ level }: { level: JlptLevel }) {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    getDynamicQuiz(level, 8).then((data) => {
+    getDynamicQuiz(level, quizSize).then((data) => {
       if (cancelled) return;
       setQuestions(data);
       setIndex(0);
@@ -41,7 +42,7 @@ export function QuizModule({ level }: { level: JlptLevel }) {
     return () => {
       cancelled = true;
     };
-  }, [level]);
+  }, [level, quizSize]);
 
   if (loading) {
     return (
@@ -90,7 +91,7 @@ export function QuizModule({ level }: { level: JlptLevel }) {
         </p>
 
         <button
-          onClick={loadQuiz}
+          onClick={() => loadQuiz(quizSize)}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-700"
         >
           <RefreshCw className="h-4 w-4" /> Buat Set Soal Baru
@@ -127,10 +128,28 @@ export function QuizModule({ level }: { level: JlptLevel }) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex items-center justify-between text-xs font-bold text-zinc-500">
-        <span>
-          Soal {index + 1} / {questions.length}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-zinc-500">
+        <div className="flex items-center gap-2">
+          <span>
+            Soal {index + 1} / {questions.length}
+          </span>
+          <div className="inline-flex rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
+            {[8, 12, 16].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setQuizSize(n)}
+                className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition ${
+                  quizSize === n
+                    ? "bg-white text-indigo-600 shadow-2xs dark:bg-zinc-900 dark:text-indigo-400"
+                    : "text-zinc-500"
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
           <Sparkles className="h-3.5 w-3.5" /> {current.category.toUpperCase()} • {level}
         </span>

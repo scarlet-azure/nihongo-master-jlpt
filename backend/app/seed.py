@@ -2,6 +2,12 @@ import asyncio
 from datetime import date
 from sqlalchemy import func, select
 
+from app.data.jlpt_expanded_data import (
+    EXTRA_GRAMMARS,
+    EXTRA_KANJIS,
+    EXTRA_QUESTIONS,
+    EXTRA_VOCABULARIES,
+)
 from app.data.jlpt_seed_data import GRAMMARS, KANJIS, QUESTIONS, VOCABULARIES
 from app.database import AsyncSessionLocal, Base, engine
 from app.models import (
@@ -72,25 +78,30 @@ DEMO_USERS = [
 
 async def seed_database() -> None:
     async with AsyncSessionLocal() as db:
-        vocab_count = await db.scalar(select(func.count(Vocabulary.id)))
-        if not vocab_count:
-            for item in VOCABULARIES:
+        # Upsert-safe seeding so existing production DBs automatically receive expanded content
+        existing_v_slugs = set((await db.execute(select(Vocabulary.slug))).scalars().all())
+        for item in VOCABULARIES + EXTRA_VOCABULARIES:
+            if item["slug"] not in existing_v_slugs:
                 db.add(Vocabulary(**item))
+                existing_v_slugs.add(item["slug"])
 
-        kanji_count = await db.scalar(select(func.count(Kanji.id)))
-        if not kanji_count:
-            for item in KANJIS:
+        existing_k_chars = set((await db.execute(select(Kanji.character))).scalars().all())
+        for item in KANJIS + EXTRA_KANJIS:
+            if item["character"] not in existing_k_chars:
                 db.add(Kanji(**item))
+                existing_k_chars.add(item["character"])
 
-        grammar_count = await db.scalar(select(func.count(Grammar.id)))
-        if not grammar_count:
-            for item in GRAMMARS:
+        existing_g_slugs = set((await db.execute(select(Grammar.slug))).scalars().all())
+        for item in GRAMMARS + EXTRA_GRAMMARS:
+            if item["slug"] not in existing_g_slugs:
                 db.add(Grammar(**item))
+                existing_g_slugs.add(item["slug"])
 
-        q_count = await db.scalar(select(func.count(Question.id)))
-        if not q_count:
-            for item in QUESTIONS:
+        existing_q_prompts = set((await db.execute(select(Question.prompt_text))).scalars().all())
+        for item in QUESTIONS + EXTRA_QUESTIONS:
+            if item["prompt_text"] not in existing_q_prompts:
                 db.add(Question(**item))
+                existing_q_prompts.add(item["prompt_text"])
 
         user_count = await db.scalar(select(func.count(User.id)))
         if not user_count:

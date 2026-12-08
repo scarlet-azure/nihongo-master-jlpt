@@ -66,14 +66,15 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-export function buildLocalDynamicQuiz(level: JlptLevel, count = 8): DynamicQuizItem[] {
+export function buildLocalDynamicQuiz(level: JlptLevel, count = 12): DynamicQuizItem[] {
   const items: DynamicQuizItem[] = [];
   const vocabs = LOCAL_DATASET.vocabularies.filter((v) => v.jlpt_level === level);
+  const kanjis = LOCAL_DATASET.kanjis.filter((k) => k.jlpt_level === level);
   const curated = LOCAL_DATASET.questions.filter(
     (q) => q.jlpt_level === level && q.category !== "choukai"
   );
 
-  for (const q of curated) {
+  for (const q of shuffle(curated)) {
     items.push({
       id: `q-${q.id}`,
       jlpt_level: q.jlpt_level,
@@ -86,23 +87,25 @@ export function buildLocalDynamicQuiz(level: JlptLevel, count = 8): DynamicQuizI
   }
 
   for (const [idx, v] of shuffle(vocabs).entries()) {
-    if (items.length >= count) break;
-    const distractors = shuffle(vocabs.filter((x) => x.id !== v.id)).slice(0, 3);
+    if (items.length >= count + 6) break;
+    const samePos = vocabs.filter((x) => x.id !== v.id && x.part_of_speech === v.part_of_speech);
+    const pool = samePos.length >= 3 ? samePos : vocabs.filter((x) => x.id !== v.id);
+    const distractors = shuffle(pool).slice(0, 3);
     if (distractors.length < 3) continue;
 
-    if (idx % 2 === 0) {
+    if (idx % 3 === 0) {
       const options = shuffle([v.meaning_id, ...distractors.map((d) => d.meaning_id)]);
       items.push({
         id: `v-mean-${v.id}`,
         jlpt_level: v.jlpt_level,
         category: "goi",
-        prompt_text: `Apa arti dari kosakata 「${v.word}」 (${v.reading})?`,
+        prompt_text: `Apa arti dari 「${v.word}」 (${v.reading})?`,
         sub_text: `Contoh: ${v.example_sentence_jp}`,
         options,
         correct_index: options.indexOf(v.meaning_id),
         explanation_id: `「${v.word}」 (${v.reading} / ${v.romaji}) berarti '${v.meaning_id}'. ${v.example_sentence_jp} — ${v.example_sentence_id}`,
       });
-    } else {
+    } else if (idx % 3 === 1) {
       const options = shuffle([v.reading, ...distractors.map((d) => d.reading)]);
       items.push({
         id: `v-read-${v.id}`,
@@ -114,13 +117,41 @@ export function buildLocalDynamicQuiz(level: JlptLevel, count = 8): DynamicQuizI
         correct_index: options.indexOf(v.reading),
         explanation_id: `「${v.word}」 dibaca 「${v.reading}」 (${v.romaji}), artinya '${v.meaning_id}'.`,
       });
+    } else {
+      const options = shuffle([v.word, ...distractors.map((d) => d.word)]);
+      items.push({
+        id: `v-rev-${v.id}`,
+        jlpt_level: v.jlpt_level,
+        category: "goi",
+        prompt_text: `Manakah kosakata/frasa Jepang untuk "${v.meaning_id}"?`,
+        sub_text: `Konteks: ${v.example_sentence_id}`,
+        options,
+        correct_index: options.indexOf(v.word),
+        explanation_id: `Ungkapan yang tepat adalah 「${v.word}」 (${v.reading}). Contoh: ${v.example_sentence_jp}`,
+      });
     }
+  }
+
+  for (const k of shuffle(kanjis)) {
+    const distractors = shuffle(kanjis.filter((x) => x.id !== k.id)).slice(0, 3);
+    if (distractors.length < 3) continue;
+    const options = shuffle([k.meaning_id, ...distractors.map((d) => d.meaning_id)]);
+    items.push({
+      id: `k-mean-${k.id}`,
+      jlpt_level: k.jlpt_level,
+      category: "goi",
+      prompt_text: `Apa makna utama dari Kanji 「${k.character}」?`,
+      sub_text: `Onyomi: ${k.onyomi_json.join("、") || "-"} • Kunyomi: ${k.kunyomi_json.join("、") || "-"}`,
+      options,
+      correct_index: options.indexOf(k.meaning_id),
+      explanation_id: `Kanji 「${k.character}」 (${k.stroke_count} goresan) bermakna '${k.meaning_id}'. ${k.mnemonic_id || ""}`,
+    });
   }
 
   return shuffle(items).slice(0, count);
 }
 
-export async function getDynamicQuiz(level: JlptLevel, count = 8): Promise<DynamicQuizItem[]> {
+export async function getDynamicQuiz(level: JlptLevel, count = 12): Promise<DynamicQuizItem[]> {
   return fetchJson(`/quiz/dynamic?level=${level}&count=${count}`, () =>
     buildLocalDynamicQuiz(level, count)
   );
@@ -135,8 +166,12 @@ export function buildLocalPlacementTest(): DynamicQuizItem[] {
   return all;
 }
 
-export function buildLocalTryout(level: JlptLevel): DynamicQuizItem[] {
-  const goi = buildLocalDynamicQuiz(level, 6).filter((x) => x.category === "goi").slice(0, 4);
+export function buildLocalTryout(level: JlptLevel, packSize: "mini" | "standard" | "full" = "standard"): DynamicQuizItem[] {
+  const targetGoi = packSize === "mini" ? 6 : packSize === "standard" ? 10 : 16;
+  const goi = buildLocalDynamicQuiz(level, targetGoi + 6)
+    .filter((x) => x.category === "goi")
+    .slice(0, targetGoi);
+
   const curated = LOCAL_DATASET.questions
     .filter((q) => q.jlpt_level === level)
     .map((q) => ({
@@ -149,7 +184,16 @@ export function buildLocalTryout(level: JlptLevel): DynamicQuizItem[] {
       correct_index: q.correct_index,
       explanation_id: q.explanation_id,
     }));
-  return [...goi, ...curated];
+
+  // For full pack, also add extra grammar/reading from adjacent levels for rigorous endurance
+  const extraCross =
+    packSize === "full"
+      ? buildLocalDynamicQuiz(level, 10)
+          .filter((x) => !goi.some((g) => g.id === x.id) && !curated.some((c) => c.id === x.id))
+          .slice(0, 6)
+      : [];
+
+  return [...goi, ...curated, ...extraCross];
 }
 
 export function calculateJlptScaledScore(
