@@ -8,14 +8,10 @@ services:
       POSTGRES_DB: nihongomaster
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
 
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    ports:
-      - "6379:6379"
 
   backend:
     build: ./backend
@@ -24,36 +20,25 @@ services:
       DATABASE_URL: postgresql+asyncpg://nihongo:nihongo_secret@postgres:5432/nihongomaster
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://belajarjepang.id,https://www.belajarjepang.id,http://localhost:3000}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
     depends_on:
       - postgres
       - redis
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8181:8000"
 
   frontend:
     build:
       context: ./frontend
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://belajarjepang.id/api/v1}
     restart: unless-stopped
     depends_on:
       - backend
     ports:
-      - "3000:3000"
-
-  nginx:
-    image: nginx:alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on:
-      - frontend
-      - backend
+      - "127.0.0.1:8180:3000"
 
 volumes:
   postgres_data:

@@ -5,10 +5,12 @@ import { usePathname } from "next/navigation";
 import {
   BookOpen,
   Bot,
+  Briefcase,
   Cloud,
   Crown,
   Flame,
   GraduationCap,
+  Languages,
   Moon,
   Search,
   Sparkles,
@@ -78,9 +80,11 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Belajar", icon: BookOpen },
+    { href: "/kana", label: "Kana", icon: Languages },
+    { href: "/tokutei", label: "Tokutei", icon: Briefcase },
     { href: "/tryout", label: "Tryout", icon: Trophy },
     { href: "/ai-sensei", label: "AI Sensei", icon: Bot },
-    { href: "/sensei", label: "LPK Sensei", icon: Users },
+    { href: "/sensei", label: "LPK", icon: Users },
     { href: "/placement", label: "Tes Level", icon: GraduationCap },
     { href: "/pricing", label: "Pro", icon: Crown },
   ];
