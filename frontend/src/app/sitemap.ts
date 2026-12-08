@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { LOCAL_DATASET } from "@/lib/api";
 
+export const dynamic = "force-static";
+
 const SITE_URL = "https://belajarjepang.id";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -10,6 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/kana`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/katsuyou`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/dokkai`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/shadowing`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/study-plan`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/leaderboard`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/tokutei`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/tryout`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },

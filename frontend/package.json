@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "cap:sync": "npx cap sync",
     "start": "next start",
     "lint": "next lint"
   },

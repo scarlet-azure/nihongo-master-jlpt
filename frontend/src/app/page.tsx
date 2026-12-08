@@ -6,11 +6,13 @@ import {
   BookA,
   BookOpenText,
   Brain,
+  CalendarDays,
   CheckCircle2,
   Flame,
   GraduationCap,
   Headphones,
   HelpCircle,
+  Mic,
   PenTool,
   Repeat2,
   Target,
@@ -149,6 +151,18 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
                 >
                   <BookOpenText className="h-4 w-4" /> Ruang Baca Dokkai
+                </Link>
+                <Link
+                  href="/shadowing"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
+                >
+                  <Mic className="h-4 w-4" /> Shadowing Bicara
+                </Link>
+                <Link
+                  href="/study-plan"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
+                >
+                  <CalendarDays className="h-4 w-4" /> Study Plan JLPT
                 </Link>
               </div>
             </div>

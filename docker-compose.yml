@@ -17,7 +17,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-nihongo}:${POSTGRES_PASSWORD:-nihongo_secret}@postgres:5432/${POSTGRES_DB:-nihongomaster}
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
-      CORS_ORIGINS: ${CORS_ORIGINS:-https://belajarjepang.id,https://www.belajarjepang.id,http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://belajarjepang.id,https://www.belajarjepang.id,capacitor://localhost,https://localhost,http://localhost,http://localhost:3000}
       ENABLE_DOCS: ${ENABLE_DOCS:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}

@@ -73,6 +73,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       setDarkMode(true);
       document.documentElement.classList.add("dark");
     }
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
     try {
       const rawAuth = window.localStorage.getItem(AUTH_STORAGE_KEY);
       if (rawAuth) {

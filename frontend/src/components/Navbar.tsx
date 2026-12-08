@@ -6,6 +6,7 @@ import {
   BookOpen,
   Bot,
   Briefcase,
+  CalendarDays,
   ChevronDown,
   Cloud,
   Crown,
@@ -14,6 +15,7 @@ import {
   Languages,
   Medal,
   Menu,
+  Mic,
   Moon,
   Newspaper,
   Repeat2,
@@ -40,6 +42,8 @@ const PRIMARY_NAV = [
 const SECONDARY_NAV = [
   { href: "/dokkai", label: "Ruang Baca (Dokkai)", icon: Newspaper, desc: "Bacaan N5–N1 klik kata → FSRS" },
   { href: "/katsuyou", label: "Konjugasi (Katsuyou)", icon: Repeat2, desc: "Latihan bentuk て・ない・た・可能・受身" },
+  { href: "/shadowing", label: "Shadowing Bicara", icon: Mic, desc: "Latihan pelafalan mikrofon ja-JP" },
+  { href: "/study-plan", label: "Study Plan & Countdown", icon: CalendarDays, desc: "Jadwal harian menuju ujian JLPT" },
   { href: "/leaderboard", label: "Leaderboard XP", icon: Medal, desc: "Liga Sakura → Shogun & peringkat LPK" },
   { href: "/tokutei", label: "Tokutei Ginou & Mensetsu", icon: Briefcase, desc: "Kosakata kerja Jepang & wawancara" },
   { href: "/placement", label: "Tes Level (5 Mnt)", icon: GraduationCap, desc: "Ukur estimasi JLPT N5–N1" },
@@ -195,7 +199,7 @@ export function Navbar() {
                 </button>
 
                 {moreOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-68 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                  <div className="absolute top-full left-0 mt-2 max-h-[75vh] w-72 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                     {SECONDARY_NAV.map(({ href, label, desc, icon: Icon }) => (
                       <Link
                         key={href}
