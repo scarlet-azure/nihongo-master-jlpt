@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from app.database import AsyncSessionLocal, Base, engine
 from app.routers.ai_sensei import CorrectionRequest, _rule_based_correction
+from app.routers.leaderboard import format_public_name, get_league_info
 from app.routers.lpk import _mask_email, _sanitize_csv_cell
 from app.schemas import UserRegister
 from app.seed import seed_database
@@ -143,6 +144,15 @@ class TestNihongoMasterQA(unittest.TestCase):
         self.assertEqual(_sanitize_csv_cell("+1+1"), "'+1+1")
         self.assertEqual(_sanitize_csv_cell("Budi Santoso"), "Budi Santoso")
         self.assertEqual(_mask_email("budi@lpk.id"), "b***@lpk.id")
+
+    # 7. Leaderboard Privacy & League Tier Tests
+    def test_leaderboard_leagues_and_public_name_masking(self):
+        self.assertEqual(get_league_info(0)["id"], "sakura")
+        self.assertEqual(get_league_info(350)["id"], "samurai")
+        self.assertEqual(get_league_info(900)["id"], "daimyo")
+        self.assertEqual(get_league_info(2000)["id"], "shogun")
+        self.assertEqual(format_public_name("Budi Santoso"), "Budi S.")
+        self.assertEqual(format_public_name("Raka"), "Raka")
 
 
 if __name__ == "__main__":

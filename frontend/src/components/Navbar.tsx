@@ -12,6 +12,7 @@ import {
   Flame,
   GraduationCap,
   Languages,
+  Medal,
   Menu,
   Moon,
   Newspaper,
@@ -39,6 +40,7 @@ const PRIMARY_NAV = [
 const SECONDARY_NAV = [
   { href: "/dokkai", label: "Ruang Baca (Dokkai)", icon: Newspaper, desc: "Bacaan N5–N1 klik kata → FSRS" },
   { href: "/katsuyou", label: "Konjugasi (Katsuyou)", icon: Repeat2, desc: "Latihan bentuk て・ない・た・可能・受身" },
+  { href: "/leaderboard", label: "Leaderboard XP", icon: Medal, desc: "Liga Sakura → Shogun & peringkat LPK" },
   { href: "/tokutei", label: "Tokutei Ginou & Mensetsu", icon: Briefcase, desc: "Kosakata kerja Jepang & wawancara" },
   { href: "/placement", label: "Tes Level (5 Mnt)", icon: GraduationCap, desc: "Ukur estimasi JLPT N5–N1" },
   { href: "/sensei", label: "Dashboard LPK", icon: Users, desc: "Portal Sensei & laporan siswa" },

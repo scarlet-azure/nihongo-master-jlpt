@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import Base, engine
 from app.middleware.security import SecurityAndRateLimitMiddleware
-from app.routers import ai_sensei, auth, content, lpk, progress, quiz, srs
+from app.routers import ai_sensei, auth, content, leaderboard, lpk, progress, quiz, srs
 from app.seed import seed_database
 
 
@@ -44,6 +44,7 @@ app.include_router(quiz.router, prefix=settings.API_V1_PREFIX)
 app.include_router(progress.router, prefix=settings.API_V1_PREFIX)
 app.include_router(lpk.router, prefix=settings.API_V1_PREFIX)
 app.include_router(ai_sensei.router, prefix=settings.API_V1_PREFIX)
+app.include_router(leaderboard.router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/health")

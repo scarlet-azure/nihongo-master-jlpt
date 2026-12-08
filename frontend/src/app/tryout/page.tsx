@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Award,
   CheckCircle2,
   Clock,
   Headphones,
@@ -8,11 +9,13 @@ import {
   RotateCcw,
   ShieldCheck,
   Trophy,
+  X,
   XCircle,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { useApp } from "@/components/Providers";
+import { TryoutCertificate, type CertificateScoreData } from "@/components/TryoutCertificate";
 import { buildLocalTryout, calculateJlptScaledScore } from "@/lib/api";
 import { speakDialogue, stopSpeech } from "@/lib/speech";
 import { JLPT_LEVELS, type DynamicQuizItem, type JlptLevel } from "@/types/jlpt";
@@ -28,6 +31,7 @@ export default function TryoutPage() {
   const [totalSeconds, setTotalSeconds] = useState(900);
   const [result, setResult] = useState<ReturnType<typeof calculateJlptScaledScore> | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [historyCert, setHistoryCert] = useState<CertificateScoreData | null>(null);
   const cancelAudioRef = useRef<(() => void) | null>(null);
   const submitRef = useRef<() => void>(() => {});
 
@@ -215,11 +219,66 @@ export default function TryoutPage() {
                           {h.passed ? "LULUS (合格)" : "BELUM LULUS"}
                         </span>
                       </div>
-                      <span className="text-zinc-500">
-                        Goi {h.score_goi} • Bunpou {h.score_bunpou} • Dokkai {h.score_dokkai} • Choukai {h.score_choukai}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-zinc-500">
+                          Goi {h.score_goi} • Bunpou {h.score_bunpou} • Dokkai {h.score_dokkai} • Choukai {h.score_choukai}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHistoryCert({
+                              jlpt_level: h.jlpt_level,
+                              score_goi: h.score_goi,
+                              score_bunpou: h.score_bunpou,
+                              score_dokkai: h.score_dokkai,
+                              score_choukai: h.score_choukai,
+                              total_scaled_score: h.total_scaled_score,
+                              passing_threshold:
+                                h.jlpt_level === "N5"
+                                  ? 80
+                                  : h.jlpt_level === "N4" || h.jlpt_level === "N2"
+                                    ? 90
+                                    : h.jlpt_level === "N3"
+                                      ? 95
+                                      : 100,
+                              passed: h.passed,
+                              dateLabel: new Date(h.created_at).toLocaleDateString("id-ID", {
+                                day: "numeric",
+                                month: "long",
+                                year: "numeric",
+                              }),
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-200 dark:bg-amber-950/60 dark:text-amber-300"
+                        >
+                          <Award className="h-3.5 w-3.5" /> Sertifikat
+                        </button>
+                      </div>
                     </div>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {historyCert && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+                onClick={() => setHistoryCert(null)}
+              >
+                <div
+                  className="max-h-[92vh] w-full max-w-3xl overflow-y-auto"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="mb-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setHistoryCert(null)}
+                      className="rounded-xl bg-white/90 p-2 text-zinc-700 hover:bg-white"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <TryoutCertificate data={historyCert} />
                 </div>
               </div>
             )}
@@ -375,6 +434,20 @@ export default function TryoutPage() {
                 <RotateCcw className="h-4 w-4" /> Coba Tryout Lagi
               </button>
             </div>
+
+            {/* Shareable PNG Certificate */}
+            <TryoutCertificate
+              data={{
+                jlpt_level: level,
+                score_goi: result.score_goi,
+                score_bunpou: result.score_bunpou,
+                score_dokkai: result.score_dokkai,
+                score_choukai: result.score_choukai,
+                total_scaled_score: result.total_scaled_score,
+                passing_threshold: result.passing_threshold,
+                passed: result.passed,
+              }}
+            />
 
             {/* Pembahasan */}
             <div className="space-y-3">
