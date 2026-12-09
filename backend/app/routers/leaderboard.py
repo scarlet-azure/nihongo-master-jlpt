@@ -36,7 +36,7 @@ async def get_leaderboard(
     current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = select(User).where(User.role != "lpk_admin")
+    stmt = select(User).where(User.role.notin_(["lpk_admin", "admin"]))
     if scope == "lpk":
         stmt = stmt.where(User.role == "lpk_student")
     if level != "ALL":

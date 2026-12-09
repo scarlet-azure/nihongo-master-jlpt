@@ -17,6 +17,9 @@ class Settings(BaseSettings):
         "capacitor://localhost,https://localhost,http://localhost"
     )
     ENABLE_DOCS: bool = False
+    ADMIN_EMAIL: str = "admin@belajarjepang.id"
+    ADMIN_PASSWORD: str = "AdminBelajarJepang2026!"
+    ADMIN_NAME: str = "Super Admin"
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.0-flash"
 

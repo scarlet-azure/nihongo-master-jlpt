@@ -136,8 +136,34 @@ class TestNihongoMasterQA(unittest.TestCase):
             UserRegister(email="hacker@evil.com", name="Hacker", password="password123", role="lpk_admin")
         with self.assertRaises(ValidationError):
             UserRegister(email="hacker2@evil.com", name="Hacker", password="password123", role="pro")
+        with self.assertRaises(ValidationError):
+            UserRegister(email="hacker3@evil.com", name="Hacker", password="password123", role="admin")
         ok = UserRegister(email="siswa@ok.id", name="Siswa", password="password123", role="lpk_student")
         self.assertEqual(ok.role, "lpk_student")
+
+    def test_super_admin_bootstrap_and_rbac_guard(self):
+        from fastapi import HTTPException
+        from sqlalchemy import select
+        from app.config import settings
+        from app.models import User
+        from app.services.auth_service import require_super_admin
+
+        async def _verify():
+            async with AsyncSessionLocal() as db:
+                res = await db.execute(select(User).where(User.email == settings.ADMIN_EMAIL.lower()))
+                admin = res.scalar_one_or_none()
+                self.assertIsNotNone(admin)
+                self.assertEqual(admin.role, "admin")
+                # Admin passes guard
+                passed = await require_super_admin(admin)
+                self.assertEqual(passed.id, admin.id)
+                # Regular free user is rejected with 403
+                fake_free = User(email="u@x.id", name="U", hashed_password="x", role="free")
+                with self.assertRaises(HTTPException) as ctx:
+                    await require_super_admin(fake_free)
+                self.assertEqual(ctx.exception.status_code, 403)
+
+        asyncio.run(_verify())
 
     def test_security_csv_injection_and_pii_masking(self):
         self.assertEqual(_sanitize_csv_cell("=CMD|'/C calc'!A0"), "'=CMD|'/C calc'!A0")

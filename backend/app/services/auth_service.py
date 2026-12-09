@@ -85,9 +85,18 @@ async def get_current_user(user: User | None = Depends(get_optional_user)) -> Us
 
 
 async def require_lpk_admin(user: User = Depends(get_current_user)) -> User:
-    if user.role != "lpk_admin":
+    if user.role not in ("lpk_admin", "admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Akses ditolak. Fitur ini khusus untuk Admin / Sensei LPK.",
+        )
+    return user
+
+
+async def require_super_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak. Fitur ini khusus untuk Super Admin.",
         )
     return user

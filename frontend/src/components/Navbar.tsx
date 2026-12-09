@@ -20,6 +20,7 @@ import {
   Newspaper,
   Repeat2,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Sun,
@@ -219,6 +220,20 @@ export function Navbar() {
                         </div>
                       </Link>
                     ))}
+                    {user?.role === "admin" && (
+                      <Link
+                        href="/admin"
+                        className="mt-1 flex items-start gap-3 rounded-xl border-t border-zinc-100 p-2.5 pt-3 text-red-600 transition hover:bg-red-50 dark:border-zinc-800 dark:text-red-400 dark:hover:bg-red-950/40"
+                      >
+                        <div className="mt-0.5 rounded-lg bg-red-100 p-1.5 text-red-600 dark:bg-red-950 dark:text-red-400">
+                          <ShieldCheck className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-extrabold">Super Admin Console</p>
+                          <p className="text-[11px] opacity-80">Kelola users &amp; materi CMS</p>
+                        </div>
+                      </Link>
+                    )}
                   </div>
                 )}
               </div>

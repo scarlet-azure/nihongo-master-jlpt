@@ -19,6 +19,9 @@ services:
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
       CORS_ORIGINS: ${CORS_ORIGINS:-https://belajarjepang.id,https://www.belajarjepang.id,capacitor://localhost,https://localhost,http://localhost,http://localhost:3000}
       ENABLE_DOCS: ${ENABLE_DOCS:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@belajarjepang.id}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-AdminBelajarJepang2026!}
+      ADMIN_NAME: ${ADMIN_NAME:-Super Admin}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
     depends_on:

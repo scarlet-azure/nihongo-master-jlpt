@@ -63,7 +63,11 @@ export default function AuthPage() {
             <div className="flex items-center justify-between">
               <div>
                 <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold uppercase text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                  {user.role === "lpk_admin" ? "Admin / Sensei LPK" : `Pelajar JLPT ${user.target_level}`}
+                  {user.role === "admin"
+                    ? "Super Admin"
+                    : user.role === "lpk_admin"
+                      ? "Admin / Sensei LPK"
+                      : `Pelajar JLPT ${user.target_level}`}
                 </span>
                 <h1 className="mt-2 text-2xl font-extrabold text-zinc-900 dark:text-white">
                   {user.name}
@@ -119,13 +123,19 @@ export default function AuthPage() {
               </button>
             </div>
 
-            <div className="flex justify-between border-t border-zinc-100 pt-4 text-xs dark:border-zinc-800">
+            <div className="flex flex-wrap justify-between gap-2 border-t border-zinc-100 pt-4 text-xs dark:border-zinc-800">
               <Link href="/" className="font-semibold text-indigo-600 hover:underline">
                 ← Lanjut Belajar
               </Link>
-              <Link href="/sensei" className="font-semibold text-indigo-600 hover:underline">
-                Buka Dashboard Sensei →
-              </Link>
+              {user.role === "admin" ? (
+                <Link href="/admin" className="font-extrabold text-red-600 hover:underline dark:text-red-400">
+                  Buka Super Admin Console →
+                </Link>
+              ) : (
+                <Link href="/sensei" className="font-semibold text-indigo-600 hover:underline">
+                  Buka Dashboard Sensei →
+                </Link>
+              )}
             </div>
           </div>
         ) : (

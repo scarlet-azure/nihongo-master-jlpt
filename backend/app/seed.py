@@ -2,6 +2,7 @@ import asyncio
 from datetime import date
 from sqlalchemy import func, select
 
+from app.config import settings
 from app.data.jlpt_expanded_data import (
     EXTRA_GRAMMARS,
     EXTRA_KANJIS,
@@ -144,6 +145,23 @@ async def seed_database() -> None:
                             duration_seconds=740,
                         )
                     )
+
+        # Ensure Super Admin account exists (configured via ADMIN_EMAIL / ADMIN_PASSWORD in .env)
+        admin_email = settings.ADMIN_EMAIL.strip().lower()
+        existing_admin = await db.execute(select(User).where(User.email == admin_email))
+        if not existing_admin.scalar_one_or_none():
+            db.add(
+                User(
+                    email=admin_email,
+                    name=settings.ADMIN_NAME.strip() or "Super Admin",
+                    hashed_password=hash_password(settings.ADMIN_PASSWORD),
+                    role="admin",
+                    target_level="N1",
+                    streak_days=1,
+                    xp=0,
+                    last_active_date=date.today().isoformat(),
+                )
+            )
 
         await db.commit()
 
