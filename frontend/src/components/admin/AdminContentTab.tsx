@@ -80,6 +80,7 @@ export function AdminContentTab({
   }, [token, cmsType, level]);
 
   useEffect(() => {
+    setItems([]);
     setMsg(null);
     void fetchItems();
   }, [fetchItems]);
@@ -137,34 +138,34 @@ export function AdminContentTab({
       setNuance(v.nuance_note || "");
     } else if (cmsType === "kanjis") {
       const k = item as KanjiItem;
-      setCharacter(k.character);
-      setOnyomiText(k.onyomi_json.join(", "));
-      setKunyomiText(k.kunyomi_json.join(", "));
-      setMeaningId(k.meaning_id);
-      setStrokeCount(k.stroke_count);
+      setCharacter(k.character || "");
+      setOnyomiText((k.onyomi_json || []).join(", "));
+      setKunyomiText((k.kunyomi_json || []).join(", "));
+      setMeaningId(k.meaning_id || "");
+      setStrokeCount(k.stroke_count || 1);
       setRadical(k.radical || "");
       setMnemonic(k.mnemonic_id || "");
     } else if (cmsType === "grammars") {
       const g = item as GrammarItem;
-      setPattern(g.pattern);
-      setFormula(g.formula);
-      setMeaningId(g.meaning_id);
-      setExplanationId(g.explanation_id);
-      if (g.examples_json[0]) {
+      setPattern(g.pattern || "");
+      setFormula(g.formula || "");
+      setMeaningId(g.meaning_id || "");
+      setExplanationId(g.explanation_id || "");
+      if (g.examples_json?.[0]) {
         setExJp(g.examples_json[0].jp);
         setExRead(g.examples_json[0].reading);
         setExId(g.examples_json[0].id);
       }
     } else {
       const q = item as QuestionItem;
-      setQCategory(q.category);
-      setPromptText(q.prompt_text);
-      setOpt0(q.options_json[0] || "");
-      setOpt1(q.options_json[1] || "");
-      setOpt2(q.options_json[2] || "");
-      setOpt3(q.options_json[3] || "");
-      setCorrectIndex(q.correct_index);
-      setExplanationId(q.explanation_id);
+      setQCategory(q.category || "bunpou");
+      setPromptText(q.prompt_text || "");
+      setOpt0(q.options_json?.[0] || "");
+      setOpt1(q.options_json?.[1] || "");
+      setOpt2(q.options_json?.[2] || "");
+      setOpt3(q.options_json?.[3] || "");
+      setCorrectIndex(q.correct_index ?? 0);
+      setExplanationId(q.explanation_id || "");
     }
     setModalOpen(true);
   };
@@ -359,8 +360,8 @@ export function AdminContentTab({
                         {(item as KanjiItem).meaning_id} ({(item as KanjiItem).stroke_count} goresan)
                       </p>
                       <p className="font-jp text-zinc-500">
-                        On: {(item as KanjiItem).onyomi_json.join("、") || "-"} • Kun:{" "}
-                        {(item as KanjiItem).kunyomi_json.join("、") || "-"}
+                        On: {(item as KanjiItem).onyomi_json?.join("、") || "-"} • Kun:{" "}
+                        {(item as KanjiItem).kunyomi_json?.join("、") || "-"}
                       </p>
                     </div>
                   </div>
@@ -388,7 +389,7 @@ export function AdminContentTab({
                     <p className="mt-1 text-emerald-700 dark:text-emerald-400">
                       Jawaban Benar:{" "}
                       <strong>
-                        {(item as QuestionItem).options_json[(item as QuestionItem).correct_index]}
+                        {(item as QuestionItem).options_json?.[(item as QuestionItem).correct_index] || "-"}
                       </strong>
                     </p>
                   </>

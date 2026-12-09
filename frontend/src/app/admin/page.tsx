@@ -368,7 +368,7 @@ export default function AdminPortalPage() {
           tab === "kanjis" ||
           tab === "grammars" ||
           tab === "questions") && (
-          <AdminContentTab token={token} cmsType={tab} onMutated={loadOverview} />
+          <AdminContentTab key={tab} token={token} cmsType={tab} onMutated={loadOverview} />
         )}
       </main>
     </div>
